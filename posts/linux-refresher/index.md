@@ -44,7 +44,7 @@ ls /fake/directory 2> /dev/null
 > Note: /dev/null is a special file that is used to write and is present in every file system. It is used for writing purpose and Whatever you write to /dev/null will be discarded, forgotten into the void.It’s known as the null device in a UNIX system.
 > 
 
-![Untitled](/assets/images/2022-10-3-Linux-refresher/Untitled.png)
+![Untitled](images/Untitled.png)
 
 > Note why 2>&1 and not 2>1 ?
 Here is one way to remember this construct (although it is not entirely accurate): at first, `2>1` may look like a good way to redirect `stderr` to `stdout`. However, it will actually be interpreted as "redirect `stderr` to a file named `1`". `&` indicates that what follows and precedes is a file descriptor and not a filename. So the construct becomes: `2>&1`.
@@ -52,7 +52,7 @@ Here is one way to remember this construct (although it is not entirely accurate
 
 Here all of the output is shown in terminal
 
-![Untitled](/assets/images/2022-10-3-Linux-refresher/Untitled1.png)
+![Untitled](images/Untitled1.png)
 
 Here the stdout is dumped to null thus only error  is shown
 
@@ -87,7 +87,7 @@ ls | tee peanuts.txt
 
 This will write the output of ls to file and also displays to console as well.
 
-![Untitled](/assets/images/2022-10-3-Linux-refresher/Untitled3.png)
+![Untitled](images/Untitled3.png)
 
 The `tee` command can also write to multiple files. To do so, specify a list of files separated by space as arguments:
 
@@ -164,7 +164,7 @@ head -c 15 /var/log/syslog
 #-c stands for no of bytes
 ```
 
-![Untitled](/assets/images/2022-10-3-Linux-refresher/Untitled4.png)
+![Untitled](images/Untitled4.png)
 
 Now the description makes sense to me. Learn how it is written in manual page. 
 
@@ -172,7 +172,7 @@ Now the description makes sense to me. Learn how it is written in manual page.
 
 similar to head that let’s us to view last 10 line by default
 
-![Untitled](/assets/images/2022-10-3-Linux-refresher/Untitled5.png)
+![Untitled](images/Untitled5.png)
 
 ## **expand and unexpand**
 

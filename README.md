@@ -35,7 +35,9 @@ Markdown and rendered in the browser with [marked](https://marked.js.org/),
 ## Add a blog post
 
 1. Create `posts/<slug>/index.md` and write the post in Markdown.
-   (Images can go beside it and be referenced relatively, e.g. `![](fig.png)`.)
+   Put the post's images in its own folder, `posts/<slug>/images/`, and reference
+   them relatively — e.g. `![alt](images/fig.png)`. (The renderer resolves relative
+   paths against the post's folder, so images stay co-located with the post.)
 2. Add an entry to the **top** of `posts/posts.json`:
 
    ```json
