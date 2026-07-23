@@ -1,46 +1,89 @@
-# Chirpy Starter [![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy)](https://rubygems.org/gems/jekyll-theme-chirpy) [![GitHub license](https://img.shields.io/github/license/cotes2020/chirpy-starter.svg?color=blue)][mit]
+# sharmajanak.com.np — Janak Sharma's portfolio
 
-When installing the [**Chirpy**][chirpy] theme through [RubyGems.org][gem], Jekyll can only read files in the folders `_includes`, `_layout`, `_sass` and `assets`, as well as a small part of options of the `_config.yml` file from the theme's gem. If you have ever installed this theme gem, you can use the command `bundle info --path jekyll-theme-chirpy` to locate these files.
+A fast, dependency-free **static** portfolio site. No build step, no framework:
+plain HTML + CSS + a little vanilla JavaScript. Blog posts are written in
+Markdown and rendered in the browser with [marked](https://marked.js.org/),
+[highlight.js](https://highlightjs.org/), and [KaTeX](https://katex.org/)
+(all vendored locally under `vendor/`, so there are no CDN dependencies).
 
-The Jekyll organization claims that this is to leave the ball in the user’s court, but this also results in users not being able to enjoy the out-of-the-box experience when using feature-rich themes.
+## Structure
 
-To fully use all the features of **Chirpy**, you need to copy the other critical files from the theme's gem to your Jekyll site. The following is a list of targets:
-
-```shell
+```
 .
-├── _config.yml
-├── _data
-├── _plugins
-├── _tabs
-└── index.html
+├── index.html                  # home (hero, about, skills, experience, projects, writing, learning)
+├── blog.html                   # all posts, with category filters
+├── post.html                   # renders a single post from ?p=<slug>
+├── css/styles.css              # the entire design system (light + dark)
+├── js/
+│   ├── site.js                 # theme toggle, nav shadow, scroll reveals
+│   ├── home.js                 # latest posts on the home page
+│   ├── blog.js                 # blog index + filters
+│   └── post.js                 # loads + renders a Markdown post
+├── posts/
+│   ├── posts.json              # the post manifest (metadata for every post)
+│   └── <slug>/index.md         # one folder per post (+ any local images)
+├── tutorials/                  # "Learning" — from-the-ground-up courses
+│   └── deep-learning/
+│       ├── index.html          # chapter list for the topic
+│       └── chapter-1-*.html    # a chapter (copy this as a template)
+├── vendor/                     # marked, highlight.js, KaTeX (offline copies)
+├── assets/                     # avatar, résumé PDFs, post images
+├── CNAME                       # custom domain
+└── .nojekyll                   # tell GitHub Pages NOT to run Jekyll
 ```
 
-In order to save your time, and to prevent you from missing some files when copying, we extract those files/configurations of the latest version of the **Chirpy** theme and the [CD][CD] workflow to here, so that you can start writing in minutes.
+## Add a blog post
 
-## Prerequisites
+1. Create `posts/<slug>/index.md` and write the post in Markdown.
+   (Images can go beside it and be referenced relatively, e.g. `![](fig.png)`.)
+2. Add an entry to the **top** of `posts/posts.json`:
 
-Follow the instructions in the [Jekyll Docs](https://jekyllrb.com/docs/installation/) to complete the installation of `Ruby`, `RubyGems`, `Jekyll` and `Bundler`.
+   ```json
+   {
+     "slug": "my-new-post",
+     "title": "My New Post",
+     "date": "2026-07-21",
+     "category": "Backend",
+     "summary": "One-sentence description shown in the list.",
+     "math": false
+   }
+   ```
 
-## Installation
+   Set `"math": true` if the post uses `$…$` / `$$…$$` LaTeX.
+That's it — the home page and blog index pick it up automatically.
 
-[**Use this template**][use-template] to generate a brand new repository and name it `<GH_USERNAME>.github.io`, where `GH_USERNAME` represents your GitHub username.
+## Add a "Learning" chapter
 
-Then clone it to your local machine and run:
+1. Copy `tutorials/deep-learning/chapter-1-what-is-a-neuron.html` to a new file.
+2. Update the `<title>`, the eyebrow/`h1`, and write the lesson inside `.post-body`
+   using plain HTML (`<h2>`/`<h3>`, `<p>`, `<pre><code>`, `<blockquote>`). Math works
+   with `\( … \)` / `$ … $` (inline) and `$$ … $$` (display) via KaTeX.
+3. Add a `<li>` for the chapter in that topic's `index.html`.
+
+To start a whole new topic, duplicate the `tutorials/deep-learning/` folder and
+add a `<a class="course">` card for it in the **Learning** section of `index.html`.
+
+## Things to personalise
+
+Placeholder content is marked with `<!-- TEMPLATE ... -->` / `<!-- EDIT ... -->`
+comments — replace before sharing the site:
+
+- **Education** block in the left sidebar of `index.html` (degree, institution, year).
+- **Experience** and **Projects** sections in `index.html` (real roles and projects).
+
+## Local preview
 
 ```
-$ bundle
+python3 -m http.server 8000
+# then open http://localhost:8000
 ```
 
-## Usage
+## Deployment
 
-Please see the [theme's docs](https://github.com/cotes2020/jekyll-theme-chirpy#documentation).
+Every push to `main` is published to GitHub Pages by
+`.github/workflows/pages-deploy.yml` (it just uploads the repo as-is — no build).
+In the repo's **Settings → Pages**, set **Source** to **GitHub Actions**.
 
 ## License
 
-This work is published under [MIT][mit] License.
-
-[gem]: https://rubygems.org/gems/jekyll-theme-chirpy
-[chirpy]: https://github.com/cotes2020/jekyll-theme-chirpy/
-[use-template]: https://github.com/cotes2020/chirpy-starter/generate
-[CD]: https://en.wikipedia.org/wiki/Continuous_deployment
-[mit]: https://github.com/cotes2020/chirpy-starter/blob/master/LICENSE
+Published under the [MIT](LICENSE) License.

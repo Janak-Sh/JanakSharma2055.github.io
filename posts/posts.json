@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "vim-intro",
+    "title": "A Short Intro to Vim",
+    "date": "2023-01-20",
+    "category": "Tools",
+    "summary": "The mental model behind Vim's modal editing, plus the core motions and commands to get productive fast.",
+    "math": false
+  },
+  {
+    "slug": "linux-refresher",
+    "title": "Linux Refresher",
+    "date": "2022-10-03",
+    "category": "Linux",
+    "summary": "Working notes on the Linux command line, from redirection and pipes to permissions, processes, and networking.",
+    "math": false
+  },
+  {
+    "slug": "css-notes",
+    "title": "CSS Notes",
+    "date": "2022-06-23",
+    "category": "Web",
+    "summary": "Getting-started notes on CSS from the MDN docs, covering selectors, the box model, and how styles are applied.",
+    "math": false
+  }
+]
