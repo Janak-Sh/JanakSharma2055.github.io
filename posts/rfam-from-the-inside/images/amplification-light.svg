@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 210" width="700" height="210" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="210" fill="#F6F7F8"/>
+<text x="0" y="14" font-size="14" fill="#14171C" font-weight="680" letter-spacing="-.01em">The return on hand curation</text>
+<text x="0" y="32" font-size="11.5" fill="#5A616B">Every annotated region in Rfam descends from a curated seed sequence</text>
+<rect x="0" y="62" width="300" height="62" rx="12" fill="#0c7b60"/>
+<text x="150.0" y="92" font-size="21" font-weight="680" fill="#FFFFFF" text-anchor="middle" letter-spacing="-.02em">109,390</text>
+<text x="150.0" y="110" font-size="11" fill="#FFFFFF" text-anchor="middle" opacity=".85">seed sequences</text>
+<text x="150.0" y="52" font-size="10.5" fill="#5A616B" font-weight="600" text-anchor="middle">curated by hand</text>
+<rect x="400" y="62" width="300" height="62" rx="12" fill="#006d4f"/>
+<text x="550.0" y="92" font-size="21" font-weight="680" fill="#FFFFFF" text-anchor="middle" letter-spacing="-.02em">10,054,398</text>
+<text x="550.0" y="110" font-size="11" fill="#FFFFFF" text-anchor="middle" opacity=".85">FULL regions</text>
+<text x="550.0" y="52" font-size="10.5" fill="#5A616B" font-weight="600" text-anchor="middle">inferred by search</text>
+<path d="M312 93h64" stroke="#C3C2B7" stroke-width="1.5"/>
+<path d="M374 89l5 4l-5 4" fill="none" stroke="#C3C2B7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="344" y="82" font-size="13" fill="#14171C" font-weight="680" text-anchor="middle">×92</text>
+<rect x="0" y="142" width="700" height="42" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="14" y="160" font-size="11" fill="#14171C" font-weight="620">1.1% of the database is hand-curated. The other 98.9% is inference — which is exactly the point,</text>
+<text x="14" y="176" font-size="11" fill="#5A616B">and exactly why the provenance columns are worth reading before you trust a row.</text>
+</svg>

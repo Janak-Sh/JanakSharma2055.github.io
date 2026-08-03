@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 338" width="700" height="338" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="338" fill="#F6F7F8"/>
+<text x="0" y="14" font-size="14" fill="#14171C" font-weight="680" letter-spacing="-.01em">How many sequences go into a SEED alignment</text>
+<text x="0" y="32" font-size="11.5" fill="#5A616B">All 4,227 families, by the number of hand-curated sequences in the seed</text>
+<line x1="112" y1="48" x2="112" y2="296" stroke="#C3C2B7" stroke-width="1"/>
+<text x="112" y="64" font-size="11.5" fill="#333A44" text-anchor="end">2 sequences</text>
+<path d="M118 52h460.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="592.0" y="64" font-size="11.5" fill="#14171C" font-weight="600">1,033  (24.4%)</text>
+<text x="112" y="92" font-size="11.5" fill="#333A44" text-anchor="end">3</text>
+<path d="M118 80h238.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="370.1064859632139" y="92" font-size="11.5" fill="#14171C" font-weight="600">539  (12.8%)</text>
+<text x="112" y="120" font-size="11.5" fill="#333A44" text-anchor="end">4–5</text>
+<path d="M118 108h288.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="420.86350435624394" y="120" font-size="11.5" fill="#14171C" font-weight="600">652  (15.4%)</text>
+<text x="112" y="148" font-size="11.5" fill="#333A44" text-anchor="end">6–10</text>
+<path d="M118 136h270.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="402.4472410454986" y="148" font-size="11.5" fill="#14171C" font-weight="600">611  (14.5%)</text>
+<text x="112" y="176" font-size="11.5" fill="#333A44" text-anchor="end">11–20</text>
+<path d="M118 164h240.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="372.352371732817" y="176" font-size="11.5" fill="#14171C" font-weight="600">544  (12.9%)</text>
+<text x="112" y="204" font-size="11.5" fill="#333A44" text-anchor="end">21–50</text>
+<path d="M118 192h208.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="340.01161665053246" y="204" font-size="11.5" fill="#14171C" font-weight="600">472  (11.2%)</text>
+<text x="112" y="232" font-size="11.5" fill="#333A44" text-anchor="end">51–100</text>
+<path d="M118 220h78.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="210.19941916747337" y="232" font-size="11.5" fill="#14171C" font-weight="600">183  (4.3%)</text>
+<text x="112" y="260" font-size="11.5" fill="#333A44" text-anchor="end">101–500</text>
+<path d="M118 248h71.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="203.4617618586641" y="260" font-size="11.5" fill="#14171C" font-weight="600">168  (4.0%)</text>
+<text x="112" y="288" font-size="11.5" fill="#333A44" text-anchor="end">501–1,613</text>
+<path d="M118 276h7.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="139.2294288480155" y="288" font-size="11.5" fill="#14171C" font-weight="600">25  (0.6%)</text>
+<text x="0" y="328" font-size="10.5" fill="#5A616B">Median seed: 5 sequences. Half of every family in Rfam is built from 5 or fewer.</text>
+</svg>

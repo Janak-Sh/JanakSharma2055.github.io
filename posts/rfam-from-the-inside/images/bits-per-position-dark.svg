@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 464" width="700" height="464" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="464" fill="#0E1116"/>
+<text x="0" y="14" font-size="14" fill="#E7EAF0" font-weight="680" letter-spacing="-.01em">How much evidence a curator demanded, per column</text>
+<text x="0" y="32" font-size="11.5" fill="#8E96A2">Median gathering cutoff divided by model length</text>
+<line x1="150" y1="48" x2="150" y2="408" stroke="#39414F" stroke-width="1"/>
+<text x="150" y="64" font-size="11.5" fill="#C3C9D2" text-anchor="end">CRISPR (65)</text>
+<path d="M156 52h416.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="586.0" y="64" font-size="11.5" fill="#E7EAF0" font-weight="600">1.22 bits/position</text>
+<text x="150" y="90" font-size="11.5" fill="#C3C9D2" text-anchor="end">miRNA (1,598)</text>
+<path d="M156 78h325.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="495.35935828877007" y="90" font-size="11.5" fill="#E7EAF0" font-weight="600">0.95 bits/position</text>
+<text x="150" y="116" font-size="11.5" fill="#C3C9D2" text-anchor="end">Cis-reg, other (351)</text>
+<path d="M156 104h216.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="386.48205128205126" y="116" font-size="11.5" fill="#E7EAF0" font-weight="600">0.64 bits/position</text>
+<text x="150" y="142" font-size="11.5" fill="#C3C9D2" text-anchor="end">leader (57)</text>
+<path d="M156 130h193.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="363.78181818181815" y="142" font-size="11.5" fill="#E7EAF0" font-weight="600">0.57 bits/position</text>
+<text x="150" y="168" font-size="11.5" fill="#C3C9D2" text-anchor="end">sRNA (765)</text>
+<path d="M156 156h191.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="361.90404984423674" y="168" font-size="11.5" fill="#E7EAF0" font-weight="600">0.57 bits/position</text>
+<text x="150" y="194" font-size="11.5" fill="#C3C9D2" text-anchor="end">snoRNA (796)</text>
+<path d="M156 182h188.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="358.52266252266253" y="194" font-size="11.5" fill="#E7EAF0" font-weight="600">0.56 bits/position</text>
+<text x="150" y="220" font-size="11.5" fill="#C3C9D2" text-anchor="end">Intron (17)</text>
+<path d="M156 208h175.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="345.3939393939394" y="220" font-size="11.5" fill="#E7EAF0" font-weight="600">0.52 bits/position</text>
+<text x="150" y="246" font-size="11.5" fill="#C3C9D2" text-anchor="end">ribozyme (35)</text>
+<path d="M156 234h171.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="341.20588235294116" y="246" font-size="11.5" fill="#E7EAF0" font-weight="600">0.51 bits/position</text>
+<text x="150" y="272" font-size="11.5" fill="#C3C9D2" text-anchor="end">riboswitch (52)</text>
+<path d="M156 260h169.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="338.982966507177" y="272" font-size="11.5" fill="#E7EAF0" font-weight="600">0.50 bits/position</text>
+<text x="150" y="298" font-size="11.5" fill="#C3C9D2" text-anchor="end">tRNA (2)</text>
+<path d="M156 286h155.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="325.7053087757313" y="298" font-size="11.5" fill="#E7EAF0" font-weight="600">0.46 bits/position</text>
+<text x="150" y="324" font-size="11.5" fill="#C3C9D2" text-anchor="end">lncRNA (218)</text>
+<path d="M156 312h152.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="322.1343201754386" y="324" font-size="11.5" fill="#E7EAF0" font-weight="600">0.45 bits/position</text>
+<text x="150" y="350" font-size="11.5" fill="#C3C9D2" text-anchor="end">snRNA (17)</text>
+<path d="M156 338h136.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="306.3794037940379" y="350" font-size="11.5" fill="#E7EAF0" font-weight="600">0.41 bits/position</text>
+<text x="150" y="376" font-size="11.5" fill="#C3C9D2" text-anchor="end">Gene, other (73)</text>
+<path d="M156 364h130.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="300.6582809224319" y="376" font-size="11.5" fill="#E7EAF0" font-weight="600">0.39 bits/position</text>
+<text x="150" y="402" font-size="11.5" fill="#C3C9D2" text-anchor="end">rRNA (14)</text>
+<path d="M156 390h19.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H156z" fill="#1bae87"/>
+<text x="189.21451732245447" y="402" font-size="11.5" fill="#E7EAF0" font-weight="600">0.07 bits/position</text>
+<text x="0" y="440" font-size="10.5" fill="#8E96A2">Median across the release: 0.71 bits per consensus position.</text>
+<text x="0" y="454" font-size="10.5" fill="#8E96A2">A 967-nt rRNA model can afford to be unsure at any one column; a 37-nt CRISPR model cannot.</text>
+</svg>

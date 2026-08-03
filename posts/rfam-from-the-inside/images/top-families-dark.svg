@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 366" width="700" height="366" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="366" fill="#0E1116"/>
+<text x="0" y="14" font-size="14" fill="#E7EAF0" font-weight="680" letter-spacing="-.01em">The ten families that are most of the database</text>
+<text x="0" y="32" font-size="11.5" fill="#8E96A2">FULL regions, out of 10,054,398 across all 4,227 families</text>
+<line x1="118" y1="48" x2="118" y2="324" stroke="#39414F" stroke-width="1"/>
+<text x="118" y="64" font-size="11.5" fill="#C3C9D2" text-anchor="end">tRNA</text>
+<path d="M124 52h420.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="558.0" y="64" font-size="11.5" fill="#E7EAF0" font-weight="600">5,335,975   (53.1%)</text>
+<text x="118" y="92" font-size="11.5" fill="#C3C9D2" text-anchor="end">5S_rRNA</text>
+<path d="M124 80h43.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="181.21185837639794" y="92" font-size="11.5" fill="#E7EAF0" font-weight="600">594,154   (5.9%)</text>
+<text x="118" y="120" font-size="11.5" fill="#C3C9D2" text-anchor="end">UnaL2</text>
+<path d="M124 108h35.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="173.19880883999645" y="120" font-size="11.5" fill="#E7EAF0" font-weight="600">493,311   (4.9%)</text>
+<text x="118" y="148" font-size="11.5" fill="#C3C9D2" text-anchor="end">Metazoa_SRP</text>
+<path d="M124 136h26.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="164.47498385955706" y="148" font-size="11.5" fill="#E7EAF0" font-weight="600">383,523   (3.8%)</text>
+<text x="118" y="176" font-size="11.5" fill="#C3C9D2" text-anchor="end">Hammerhead_1</text>
+<path d="M124 164h21.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="159.75756445635523" y="176" font-size="11.5" fill="#E7EAF0" font-weight="600">324,155   (3.2%)</text>
+<text x="118" y="204" font-size="11.5" fill="#C3C9D2" text-anchor="end">snoR71</text>
+<path d="M124 192h18.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="156.1200946406233" y="204" font-size="11.5" fill="#E7EAF0" font-weight="600">278,378   (2.8%)</text>
+<text x="118" y="232" font-size="11.5" fill="#C3C9D2" text-anchor="end">U6</text>
+<path d="M124 220h12.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="150.24509260257028" y="232" font-size="11.5" fill="#E7EAF0" font-weight="600">204,442   (2.0%)</text>
+<text x="118" y="260" font-size="11.5" fill="#C3C9D2" text-anchor="end">LSU_rRNA_eukarya</text>
+<path d="M124 248h4.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="142.53923790872332" y="260" font-size="11.5" fill="#E7EAF0" font-weight="600">107,465   (1.1%)</text>
+<text x="118" y="288" font-size="11.5" fill="#C3C9D2" text-anchor="end">SSU_rRNA_eukarya</text>
+<path d="M124 276h2.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="140.01954094612512" y="288" font-size="11.5" fill="#E7EAF0" font-weight="600">75,755   (0.8%)</text>
+<text x="118" y="316" font-size="11.5" fill="#C3C9D2" text-anchor="end">uc_338</text>
+<path d="M124 304h2.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H124z" fill="#1bae87"/>
+<text x="140.00841645622404" y="316" font-size="11.5" fill="#E7EAF0" font-weight="600">75,615   (0.8%)</text>
+<text x="0" y="356" font-size="10.5" fill="#8E96A2">Together these ten hold 78.3% of every annotated region in Rfam. tRNA alone holds more than half.</text>
+</svg>

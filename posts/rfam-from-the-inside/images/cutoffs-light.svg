@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 348" width="700" height="348" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="348" fill="#F6F7F8"/>
+<text x="0" y="14" font-size="14" fill="#14171C" font-weight="680" letter-spacing="-.01em">Three numbers decide what is in the family</text>
+<text x="0" y="32" font-size="11.5" fill="#5A616B">GA is the curator’s cutoff; TC and NC just record where it landed</text>
+<circle cx="5" cy="46" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<text x="15" y="50" font-size="10.5" fill="#5A616B">scored below GA — discarded</text>
+<circle cx="205" cy="46" r="4" fill="#0c7b60"/>
+<text x="215" y="50" font-size="10.5" fill="#5A616B">scored at or above GA — kept</text>
+<text x="0" y="114" font-size="11.5" fill="#14171C" font-weight="660" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>RF00234  glmS</text>
+<text x="0" y="130" font-size="10.5" fill="#5A616B">1,328 hits · a 0.6-bit gap</text>
+<rect x="352.9" y="98" width="36.2" height="40" rx="4" fill="#EEF0F2"/>
+<line x1="152" y1="118" x2="590" y2="118" stroke="#C3C2B7" stroke-width="1"/>
+<text x="596" y="122" font-size="10" fill="#5A616B">bits →</text>
+<circle cx="188.2" cy="118" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="224.3" cy="118" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="260.5" cy="118" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="296.6" cy="118" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="336.8" cy="118" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="405.2" cy="118" r="4" fill="#0c7b60"/>
+<circle cx="445.4" cy="118" r="4" fill="#0c7b60"/>
+<circle cx="485.5" cy="118" r="4" fill="#0c7b60"/>
+<circle cx="525.7" cy="118" r="4" fill="#0c7b60"/>
+<circle cx="565.9" cy="118" r="4" fill="#0c7b60"/>
+<line x1="352.9" y1="98" x2="352.9" y2="138" stroke="#eb6834" stroke-width="2"/>
+<line x1="389.1" y1="98" x2="389.1" y2="138" stroke="#0c7b60" stroke-width="2"/>
+<text x="345.9008264462809" y="152" font-size="10.5" fill="#14171C" font-weight="620" text-anchor="end">NC 36.9</text>
+<text x="345.9008264462809" y="164" font-size="10" fill="#5A616B" text-anchor="end">best rejected</text>
+<text x="396.0991735537191" y="152" font-size="10.5" fill="#14171C" font-weight="620">TC 37.5</text>
+<text x="396.0991735537191" y="164" font-size="10" fill="#5A616B">worst kept</text>
+<text x="371.0" y="180" font-size="10.5" fill="#5A616B" font-weight="600" text-anchor="middle">margin = 0.6 bits</text>
+<path d="M358.9 94l4.5 -8h-9z" fill="#14171C"/>
+<text x="358.9338842975207" y="80" font-size="10.5" fill="#14171C" font-weight="660" text-anchor="middle">GA 37.0</text>
+<text x="0" y="230" font-size="11.5" fill="#14171C" font-weight="660" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>RF02042  HOTTIP_3</text>
+<text x="0" y="246" font-size="10.5" fill="#5A616B">132 hits · a 142-bit gap</text>
+<rect x="268.8" y="214" width="204.5" height="40" rx="4" fill="#EEF0F2"/>
+<line x1="152" y1="234" x2="590" y2="234" stroke="#C3C2B7" stroke-width="1"/>
+<text x="596" y="238" font-size="10" fill="#5A616B">bits →</text>
+<circle cx="173.0" cy="234" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="194.0" cy="234" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="215.1" cy="234" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="236.1" cy="234" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="259.4" cy="234" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
+<circle cx="482.6" cy="234" r="4" fill="#0c7b60"/>
+<circle cx="505.9" cy="234" r="4" fill="#0c7b60"/>
+<circle cx="529.3" cy="234" r="4" fill="#0c7b60"/>
+<circle cx="552.6" cy="234" r="4" fill="#0c7b60"/>
+<circle cx="576.0" cy="234" r="4" fill="#0c7b60"/>
+<line x1="268.8" y1="214" x2="268.8" y2="254" stroke="#eb6834" stroke-width="2"/>
+<line x1="473.2" y1="214" x2="473.2" y2="254" stroke="#0c7b60" stroke-width="2"/>
+<text x="261.76412776412775" y="268" font-size="10.5" fill="#14171C" font-weight="620" text-anchor="end">NC 46.0</text>
+<text x="261.76412776412775" y="280" font-size="10" fill="#5A616B" text-anchor="end">best rejected</text>
+<text x="480.23587223587225" y="268" font-size="10.5" fill="#14171C" font-weight="620">TC 188.5</text>
+<text x="480.23587223587225" y="280" font-size="10" fill="#5A616B">worst kept</text>
+<text x="371.0" y="296" font-size="10.5" fill="#5A616B" font-weight="600" text-anchor="middle">margin = 142.5 bits</text>
+<path d="M274.5 210l4.5 -8h-9z" fill="#14171C"/>
+<text x="274.5036855036855" y="196" font-size="10.5" fill="#14171C" font-weight="660" text-anchor="middle">GA 50.0</text>
+<text x="0" y="324" font-size="10.5" fill="#5A616B">The shaded band is the empty space between the worst sequence kept and the best one thrown away. It looks like a</text>
+<text x="0" y="338" font-size="10.5" fill="#5A616B">measure of how sure the curator was. It is not.</text>
+</svg>

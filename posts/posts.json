@@ -1,5 +1,13 @@
 [
   {
+    "slug": "rfam-from-the-inside",
+    "title": "Reading Rfam From the Inside",
+    "date": "2026-08-02",
+    "category": "Bioinformatics",
+    "summary": "How an Rfam family is actually built — seed alignment, covariance model, calibration, cutoffs — read from the metadata of all 4,227 families in release 15.1, including one column that looks alarming and means the opposite.",
+    "math": false
+  },
+  {
     "slug": "vim-intro",
     "title": "A Short Intro to Vim",
     "date": "2023-01-20",

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 310" width="700" height="310" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="310" fill="#F6F7F8"/>
+<text x="0" y="14" font-size="14" fill="#14171C" font-weight="680" letter-spacing="-.01em">How big is a covariance model?</text>
+<text x="0" y="32" font-size="11.5" fill="#5A616B">clen — the number of consensus columns the model scores</text>
+<line x1="112" y1="48" x2="112" y2="268" stroke="#C3C2B7" stroke-width="1"/>
+<text x="112" y="64" font-size="11.5" fill="#333A44" text-anchor="end">under 50 nt</text>
+<path d="M118 52h61.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="193.22796352583586" y="64" font-size="11.5" fill="#14171C" font-weight="600">185  (4.4%)</text>
+<text x="112" y="92" font-size="11.5" fill="#333A44" text-anchor="end">50–79</text>
+<path d="M118 80h460.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="592.0" y="92" font-size="11.5" fill="#14171C" font-weight="600">1,316  (31.1%)</text>
+<text x="112" y="120" font-size="11.5" fill="#333A44" text-anchor="end">80–99</text>
+<path d="M118 108h386.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="518.3100303951368" y="120" font-size="11.5" fill="#14171C" font-weight="600">1,107  (26.2%)</text>
+<text x="112" y="148" font-size="11.5" fill="#333A44" text-anchor="end">100–149</text>
+<path d="M118 136h319.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="451.67173252279633" y="148" font-size="11.5" fill="#14171C" font-weight="600">918  (21.7%)</text>
+<text x="112" y="176" font-size="11.5" fill="#333A44" text-anchor="end">150–199</text>
+<path d="M118 164h106.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="238.7112462006079" y="176" font-size="11.5" fill="#14171C" font-weight="600">314  (7.4%)</text>
+<text x="112" y="204" font-size="11.5" fill="#333A44" text-anchor="end">200–299</text>
+<path d="M118 192h82.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="214.38297872340425" y="204" font-size="11.5" fill="#14171C" font-weight="600">245  (5.8%)</text>
+<text x="112" y="232" font-size="11.5" fill="#333A44" text-anchor="end">300–499</text>
+<path d="M118 220h32.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="163.96352583586628" y="232" font-size="11.5" fill="#14171C" font-weight="600">102  (2.4%)</text>
+<text x="112" y="260" font-size="11.5" fill="#333A44" text-anchor="end">500 nt +</text>
+<path d="M118 248h10.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H118z" fill="#0c7b60"/>
+<text x="142.10334346504558" y="260" font-size="11.5" fill="#14171C" font-weight="600">40  (0.9%)</text>
+<text x="0" y="300" font-size="10.5" fill="#5A616B">Median 88 nt; 57% of models fall between 50 and 99. The shortest is HIV-1_SD at 19 positions, the longest LSU_rRNA_eukarya at 3,401.</text>
+</svg>

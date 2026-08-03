@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 322" width="700" height="322" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="322" fill="#0E1116"/>
+<text x="0" y="14" font-size="14" fill="#E7EAF0" font-weight="680" letter-spacing="-.01em">Most families find about one sequence per species</text>
+<text x="0" y="32" font-size="11.5" fill="#8E96A2">4,227 families binned by species represented (rows) and sequences found (columns)</text>
+<text x="0" y="54" font-size="10.5" fill="#8E96A2">species</text>
+<text x="0" y="66" font-size="10.5" fill="#8E96A2">represented ↓</text>
+<text x="112" y="50" font-size="10.5" fill="#8E96A2">sequences found →</text>
+<text x="146.0" y="66" font-size="10.5" fill="#C3C9D2" text-anchor="middle">0</text>
+<text x="216.0" y="66" font-size="10.5" fill="#C3C9D2" text-anchor="middle">1–9</text>
+<text x="286.0" y="66" font-size="10.5" fill="#C3C9D2" text-anchor="middle">10–99</text>
+<text x="356.0" y="66" font-size="10.5" fill="#C3C9D2" text-anchor="middle">100–999</text>
+<text x="426.0" y="66" font-size="10.5" fill="#C3C9D2" text-anchor="middle">1k–9.9k</text>
+<text x="496.0" y="66" font-size="10.5" fill="#C3C9D2" text-anchor="middle">10k–99k</text>
+<text x="566.0" y="66" font-size="10.5" fill="#C3C9D2" text-anchor="middle">100k+</text>
+<text x="636.0" y="66" font-size="10.5" fill="#C3C9D2" text-anchor="middle">1M+</text>
+<text x="102" y="95" font-size="11.5" fill="#C3C9D2" text-anchor="end">1–9</text>
+<rect x="112" y="74" width="68" height="33" rx="3" fill="#67c1a8"/>
+<text x="146.0" y="95" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">209</text>
+<rect x="182" y="74" width="68" height="33" rx="3" fill="#67c1a8"/>
+<text x="216.0" y="95" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">1,104</text>
+<rect x="252" y="74" width="68" height="33" rx="3" fill="#67c1a8"/>
+<text x="286.0" y="95" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">208</text>
+<rect x="322" y="74" width="68" height="33" rx="3" fill="#43ac91"/>
+<text x="356.0" y="95" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">78</text>
+<rect x="392" y="74" width="68" height="33" rx="3" fill="#007f5d"/>
+<text x="426.0" y="95" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">20</text>
+<rect x="462" y="74" width="68" height="33" rx="3" fill="#00664a"/>
+<text x="496.0" y="95" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">4</text>
+<rect x="532" y="74" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="602" y="74" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<text x="102" y="130" font-size="11.5" fill="#C3C9D2" text-anchor="end">10–99</text>
+<rect x="112" y="109" width="68" height="33" rx="3" fill="#007f5d"/>
+<text x="146.0" y="130" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">9</text>
+<rect x="182" y="109" width="68" height="33" rx="3" fill="#43ac91"/>
+<text x="216.0" y="130" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">127</text>
+<rect x="252" y="109" width="68" height="33" rx="3" fill="#67c1a8"/>
+<text x="286.0" y="130" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">1,124</text>
+<rect x="322" y="109" width="68" height="33" rx="3" fill="#43ac91"/>
+<text x="356.0" y="130" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">97</text>
+<rect x="392" y="109" width="68" height="33" rx="3" fill="#007f5d"/>
+<text x="426.0" y="130" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">24</text>
+<rect x="462" y="109" width="68" height="33" rx="3" fill="#007f5d"/>
+<text x="496.0" y="130" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">8</text>
+<rect x="532" y="109" width="68" height="33" rx="3" fill="#00664a"/>
+<text x="566.0" y="130" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="602" y="109" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<text x="102" y="165" font-size="11.5" fill="#C3C9D2" text-anchor="end">100–999</text>
+<rect x="112" y="144" width="68" height="33" rx="3" fill="#00664a"/>
+<text x="146.0" y="165" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="182" y="144" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="252" y="144" width="68" height="33" rx="3" fill="#007f5d"/>
+<text x="286.0" y="165" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">22</text>
+<rect x="322" y="144" width="68" height="33" rx="3" fill="#67c1a8"/>
+<text x="356.0" y="165" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">885</text>
+<rect x="392" y="144" width="68" height="33" rx="3" fill="#67c1a8"/>
+<text x="426.0" y="165" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">215</text>
+<rect x="462" y="144" width="68" height="33" rx="3" fill="#007f5d"/>
+<text x="496.0" y="165" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">11</text>
+<rect x="532" y="144" width="68" height="33" rx="3" fill="#00664a"/>
+<text x="566.0" y="165" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="602" y="144" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<text x="102" y="200" font-size="11.5" fill="#C3C9D2" text-anchor="end">1k–9.9k</text>
+<rect x="112" y="179" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="182" y="179" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="252" y="179" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="322" y="179" width="68" height="33" rx="3" fill="#00664a"/>
+<text x="356.0" y="200" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">4</text>
+<rect x="392" y="179" width="68" height="33" rx="3" fill="#43ac91"/>
+<text x="426.0" y="200" font-size="12" font-weight="640" fill="#0b2b22" text-anchor="middle">55</text>
+<rect x="462" y="179" width="68" height="33" rx="3" fill="#007f5d"/>
+<text x="496.0" y="200" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">12</text>
+<rect x="532" y="179" width="68" height="33" rx="3" fill="#00664a"/>
+<text x="566.0" y="200" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="602" y="179" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<text x="102" y="235" font-size="11.5" fill="#C3C9D2" text-anchor="end">10k+</text>
+<rect x="112" y="214" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="182" y="214" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="252" y="214" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="322" y="214" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="392" y="214" width="68" height="33" rx="3" fill="none" stroke="#232833" stroke-width="1"/>
+<rect x="462" y="214" width="68" height="33" rx="3" fill="#00664a"/>
+<text x="496.0" y="235" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="532" y="214" width="68" height="33" rx="3" fill="#00664a"/>
+<text x="566.0" y="235" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="602" y="214" width="68" height="33" rx="3" fill="#00664a"/>
+<text x="636.0" y="235" font-size="12" font-weight="640" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="0" y="271" font-size="10.5" fill="#8E96A2">families per cell</text>
+<rect x="104" y="261" width="20" height="11" rx="2" fill="#00664a"/>
+<rect x="126" y="261" width="20" height="11" rx="2" fill="#007f5d"/>
+<rect x="148" y="261" width="20" height="11" rx="2" fill="#43ac91"/>
+<rect x="170" y="261" width="20" height="11" rx="2" fill="#67c1a8"/>
+<text x="198" y="271" font-size="10.5" fill="#8E96A2">few → many (log scale)</text>
+<text x="0" y="300" font-size="10.5" fill="#8E96A2">The diagonal is the story: the median family recovers exactly 1.00 sequences per species. Cells to the right of it are</text>
+<text x="0" y="314" font-size="10.5" fill="#8E96A2">families with heavy per-species duplication — tRNA sits at about 370 copies per genome.</text>
+</svg>

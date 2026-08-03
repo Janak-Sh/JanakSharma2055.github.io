@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 226" width="700" height="226" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="226" fill="#F6F7F8"/>
+<text x="0" y="14" font-size="14" fill="#14171C" font-weight="680" letter-spacing="-.01em">Families whose model has no consensus base pair at all</text>
+<text x="0" y="32" font-size="11.5" fill="#5A616B">Share of families flagged with zero base-paired (MATP) nodes, by RNA type</text>
+<line x1="124" y1="48" x2="124" y2="184" stroke="#C3C2B7" stroke-width="1"/>
+<text x="124" y="64" font-size="11.5" fill="#333A44" text-anchor="end">lncRNA</text>
+<path d="M130 52h416.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#0c7b60"/>
+<text x="560.0" y="64" font-size="11.5" fill="#14171C" font-weight="600">99.1%   (216 of 218)</text>
+<text x="124" y="92" font-size="11.5" fill="#333A44" text-anchor="end">snoRNA</text>
+<path d="M130 80h63.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#0c7b60"/>
+<text x="207.09798994974875" y="92" font-size="11.5" fill="#14171C" font-weight="600">15.8%   (126 of 796)</text>
+<text x="124" y="120" font-size="11.5" fill="#333A44" text-anchor="end">CRISPR</text>
+<path d="M130 108h22.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#0c7b60"/>
+<text x="166.0854700854701" y="120" font-size="11.5" fill="#14171C" font-weight="600">6.2%   (4 of 65)</text>
+<text x="124" y="148" font-size="11.5" fill="#333A44" text-anchor="end">miRNA</text>
+<rect x="130" y="136" width="1.5" height="16" fill="#0c7b60"/>
+<text x="142" y="148" font-size="11.5" fill="#14171C" font-weight="600">0.1%   (1 of 1,598)</text>
+<text x="124" y="176" font-size="11.5" fill="#333A44" text-anchor="end">every other type</text>
+
+<text x="142" y="176" font-size="11.5" fill="#14171C" font-weight="600">0.0%</text>
+<text x="0" y="216" font-size="10.5" fill="#5A616B">347 of 4,227 families (8.2%) have no consensus structure to score — their covariance model is really a profile HMM.</text>
+</svg>

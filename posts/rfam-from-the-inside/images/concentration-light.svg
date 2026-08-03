@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 176" width="700" height="176" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="176" fill="#F6F7F8"/>
+<text x="0" y="14" font-size="14" fill="#14171C" font-weight="680" letter-spacing="-.01em">Where the 10,054,398 annotated regions live</text>
+<text x="0" y="32" font-size="11.5" fill="#5A616B">One family — tRNA — accounts for more than half of them</text>
+<path d="M4 58h367.4973785601087v34H4a4 4 0 0 1 -4 -4V62a4 4 0 0 1 4 -4z" fill="#006d4f"/>
+<text x="185.7" y="79" font-size="11" font-weight="640" fill="#FFFFFF" text-anchor="middle">53.1%</text>
+<path d="M373.4973785601087 58h124.98014301801062v34H373.4973785601087z" fill="#02815f"/>
+<text x="436.0" y="79" font-size="11" font-weight="640" fill="#FFFFFF" text-anchor="middle">17.9%</text>
+<path d="M500.4775215781193 58h142.8383479547955v34H500.4775215781193z" fill="#56a48e"/>
+<text x="571.9" y="79" font-size="11" font-weight="640" fill="#0b2b22" text-anchor="middle">20.4%</text>
+<path d="M645.3158695329148 58h56.68413046708515a4 4 0 0 1 4 4v26a4 4 0 0 1 -4 4H645.3158695329148z" fill="#78b6a3"/>
+<text x="675.7" y="79" font-size="11" font-weight="640" fill="#0b2b22" text-anchor="middle">8.7%</text>
+<rect x="0" y="107" width="10" height="10" rx="2.5" fill="#006d4f"/>
+<text x="15" y="116" font-size="11" fill="#5A616B">RF00005 tRNA <tspan font-weight="640" fill="#333A44">5,335,975</tspan></text>
+<rect x="350" y="107" width="10" height="10" rx="2.5" fill="#02815f"/>
+<text x="365" y="116" font-size="11" fill="#5A616B">Ranks 2–5 <tspan font-weight="640" fill="#333A44">1,795,143</tspan></text>
+<rect x="0" y="127" width="10" height="10" rx="2.5" fill="#56a48e"/>
+<text x="15" y="136" font-size="11" fill="#5A616B">Ranks 6–100 <tspan font-weight="640" fill="#333A44">2,051,648</tspan></text>
+<rect x="350" y="127" width="10" height="10" rx="2.5" fill="#78b6a3"/>
+<text x="365" y="136" font-size="11" fill="#5A616B">The remaining 4,127 families <tspan font-weight="640" fill="#333A44">871,632</tspan></text>
+<text x="0" y="152" font-size="10.5" fill="#5A616B">Ranks 2–5 are 5S rRNA, UnaL2, Metazoa_SRP and Hammerhead_1.</text>
+<text x="0" y="166" font-size="10.5" fill="#5A616B">Top 100 families = 91.3% of all sequences. Top 1,000 = 99.0%.</text>
+</svg>
