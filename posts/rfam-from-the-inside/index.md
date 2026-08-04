@@ -495,6 +495,4 @@ sitting here.
 [rfam.org](https://rfam.org/). Details of the sequence collection and of what changed in
 this release come from
 [Rfam 15: RNA families database in 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11701678/)
-in Nucleic Acids Research. Every figure is computed directly from that table. Percentages
-are over all 4,227 families unless stated otherwise, and medians are exact rather than
-interpolated.*
+in Nucleic Acids Research.*
