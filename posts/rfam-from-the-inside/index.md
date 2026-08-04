@@ -1,7 +1,7 @@
 <style>
 /* Figures are saved as standalone SVG files, one per theme. A file loaded through
-   <img> can't see the page's data-theme attribute, so we ship both and swap here —
-   same pattern the rest of the site uses for the toggle. */
+   <img> can't see the page's data-theme attribute, so we ship both and swap here,
+   the same way the rest of the site handles the toggle. */
 .rf-fig{margin:30px 0 34px}
 .rf-fig img{width:100%;height:auto;border-radius:10px}
 .rf-fig .rf-light{display:block}
@@ -35,317 +35,352 @@
 .post-body code{white-space:nowrap}
 </style>
 
-You have a 180-nucleotide sequence from a bacterial genome. No open reading frame, no
-promoter you recognise, nothing that looks like a gene in the sense you were taught. You
-BLAST it. Three hits in the same organism, and noise.
+Some of the most important machinery in a cell is not a protein.
 
-This is an extremely ordinary morning, and it is the situation Rfam exists for.
+A transfer RNA is about 76 letters long. It ferries amino acids to the ribosome, and it is
+never translated into anything. The ribosome itself, the machine that builds every protein
+you have, is built around RNA. In bacteria you find short stretches of RNA sitting just
+upstream of a gene, folded into a pocket. A vitamin drifts past, the pocket closes around
+it, the fold changes shape, and the gene downstream switches off. No protein is involved
+anywhere in that process. The RNA is both the sensor and the switch.
 
-<div class="rf-kpi">
-<div><b>4,227</b><span>families in Rfam 15.1 (January 2026)</span></div>
-<div><b>10,054,398</b><span>sequence regions scored above threshold</span></div>
-<div><b>109,390</b><span>hand-curated seed sequences behind all of it</span></div>
-<div><b>1.1%</b><span>of the database is hand-curated; the rest is inferred</span></div>
-</div>
+These things are everywhere. They are also genuinely hard to find.
 
-Everything below comes from one table: the family metadata for **Rfam 15.1** — all 4,227
-families, 35 columns each. Not the sequences, not the alignments. Just the bookkeeping.
+## The problem
 
-The bookkeeping turns out to be unusually revealing. It tells you how each family was
-built, how much human judgement is behind it, and — if you read two particular columns
-correctly — how much weight it will bear. It also contains at least one number that looks
-alarming and means the opposite of what it appears to.
+Say you pull 180 letters out of a bacterial genome. There is no open reading frame, no
+promoter you recognise, nothing that looks like a gene in the way you were taught to
+recognise one. You run a BLAST search. You get three hits in the same organism and a pile
+of noise.
 
-## Why your BLAST search failed
+That is a very ordinary result, and it is the reason Rfam exists.
 
-Protein-coding genes are conserved conveniently. The amino acid sequence is the functional
-thing, codons follow it, and similarity search works down the chain. Score each position
-independently, add up the scores, done.
+## Why the letters lie
 
-Structural RNA does not work like that. What is conserved is the **fold** — the pattern of
-stems and loops that lets the molecule do its job. The sequence underneath the fold is free
-to drift, and it does, as long as the pairing survives.
+Think about a zipper. Every tooth on the left meets one tooth on the right. Now replace one
+pair of teeth with a different pair. The zipper still closes, because both halves changed
+together. If you only ever looked at the left half, you would swear something had broken.
 
-Here is the entire problem in one picture.
+RNA folds the same way. G pairs with C, A pairs with U, and a run of those pairs makes a
+stem. What the cell cares about is the shape the stems produce. It does not care which
+letters got you there. So if a G-C pair near the base of a stem turns into an A-U pair, the
+fold survives untouched and the molecule keeps working. Two letters changed. Nothing broke.
+
+This is why your BLAST search failed. A search that scores each position on its own sees
+two mismatches and lowers the score. What actually happened is the opposite of damage.
 
 <figure class="rf-fig">
 <img class="rf-light" src="images/covariation-light.svg" alt="Two panels comparing how a position-by-position model and a covariance model read the same pair of mutations in an RNA hairpin.">
 <img class="rf-dark" src="images/covariation-dark.svg" alt="Two panels comparing how a position-by-position model and a covariance model read the same pair of mutations in an RNA hairpin.">
 </figure>
 
-A G–C pair at the base of a stem becomes an A–U pair with no functional consequence —
-provided *both* positions change together. To a scoring model that reads one column at a
-time, that is two mismatches and two penalties. To a model that knows the two columns are
-paired, it is a single compensating substitution, and it is *positive* evidence: sequences
-that mutate together that way are almost certainly folding the same way.
+When two positions change together like that, it is called a compensating substitution, and
+it is some of the strongest evidence you can get. Two sequences that swap paired letters in
+step are almost certainly folding into the same shape. A model that reads one column at a
+time cannot see this, not because it is badly tuned, but because the information lives in
+the relationship between two columns and it only ever looks at one.
 
-So a search method for structural RNA has to score three things at once — sequence
-similarity, conserved base-pairing, and the correlated substitutions that reveal which
-positions pair. That is a **covariance model**, and Rfam is a collection of them, plus the
-curation required to make them trustworthy.
+So a useful search for structural RNA has to do three things at once. Score the letters.
+Score the pairing. And score the correlated changes that reveal which positions are paired
+in the first place. A model that does all three is called a **covariance model**.
 
-## The unit: a family
+## What Rfam is
 
-An Rfam family is a group of RNA sequences that share a common evolutionary origin, a
-common secondary structure, and a common function in the cell — and that can be captured
-by a **single covariance model** recognising all of them.
+Rfam is a library of those models. One model per family of RNA, each one built from
+sequences a curator was confident about, each one tuned to recognise members of that family
+and nothing else.
 
-That last clause is the operational one. A family is not a taxonomic opinion; it is a claim
-that one model suffices. When it stops sufficing, curators split the family.
+You hand it a sequence. It tells you which family the sequence belongs to, if any, and
+where else that same RNA turns up across thousands of sequenced genomes. That is the whole
+proposition, and it is a genuinely useful one: it converts an unexplained stretch of DNA
+into a name, a probable function, and a list of relatives.
 
-Each family carries an accession like `RF00005` and an ID like `tRNA`. Accessions run to
-`RF04360` but only 4,227 exist — **133 have been retired**, merged into others or
-withdrawn. Rfam accession numbers are permanent and never reused.
+Here is the current release.
 
-## The map
-
-Six steps take a family from a handful of curated sequences to genome-wide annotation. The
-rest of this article walks them left to right.
-
-<figure class="rf-fig">
-<img class="rf-light" src="images/pipeline-light.svg" alt="Six-stage pipeline: SEED, cmbuild, cmcalibrate, cmsearch, gathering cutoff, FULL — with the key statistic for each stage.">
-<img class="rf-dark" src="images/pipeline-dark.svg" alt="Six-stage pipeline: SEED, cmbuild, cmcalibrate, cmsearch, gathering cutoff, FULL — with the key statistic for each stage.">
-</figure>
-
-Note where the humans are: at the beginning and at step five. Everything in between is the
-same command for every family in the release. Which means that when two families differ in
-quality, the difference is in the seed or the cutoff — and both are in the table.
-
-## Step one: the seed alignment
-
-Every family begins as a small, hand-checked alignment of sequences someone is confident
-about, annotated with the consensus secondary structure. This is the **seed**, and it is
-the only part of Rfam that is genuinely curated.
-
-It is also much smaller than most people expect.
-
-<figure class="rf-fig">
-<img class="rf-light" src="images/seed-size-light.svg" alt="Distribution of seed alignment sizes across all 4,227 families; the largest bin is exactly two sequences.">
-<img class="rf-dark" src="images/seed-size-dark.svg" alt="Distribution of seed alignment sizes across all 4,227 families; the largest bin is exactly two sequences.">
-</figure>
-
-The median seed holds **five sequences**. Nearly a quarter of all families — 1,033 of them
-— are built from exactly **two**.
-
-Read that as a statement about method, not sloppiness. A covariance model does not need
-many sequences; it needs *divergent* ones. Two sequences differing in the right places
-teach the model more about which columns pair than fifty near-identical ones.
-
-But the consequence is real:
-
-<div class="rf-call">
-With two sequences you can see agreement, and you cannot see covariation. A two-sequence
-seed can <b>assert</b> a structure — usually from the literature or from folding software —
-but it cannot <b>demonstrate</b> one from the alignment itself.
+<div class="rf-kpi">
+<div><b>4,227</b><span>families in Rfam 15.1 (January 2026)</span></div>
+<div><b>10,054,398</b><span>sequence regions matched across all families</span></div>
+<div><b>109,390</b><span>hand-curated sequences behind all of it</span></div>
+<div><b>1.1%</b><span>of the database was checked by a person</span></div>
 </div>
 
-At the other end sit 25 families with seeds above 500 sequences, topping out at `RF03160`
-(twister-P1) with 1,613 — usually large automated alignments curated in bulk. Across the
-whole database, **109,390 sequences** have been through a human's hands. Everything else is
-inferred from them.
+That last number is the one to sit with. Ten million annotations rest on a hundred thousand
+curated sequences. The ratio is not a flaw; it is the entire point of building models in the
+first place. But it does mean that some families are supported by a great deal of human
+judgement and some are supported by very little, and the difference matters if you are about
+to build an argument on one of them.
 
-## Step two: building the model
+The good news is that Rfam records how each family was made. Everything below comes from
+that record: one table, 4,227 rows, 35 columns, covering every family in release 15.1. Not
+the sequences. Just the bookkeeping. It turns out to be unusually revealing.
 
-The seed goes into `cmbuild`, which compiles the alignment and its structure annotation
-into a covariance model. Every family in the release was built with the same invocation —
-`cmbuild -F CM SEED`. The pipeline is uniform.
+## What counts as a family
 
-The model learns, position by position, which columns are paired, the base distribution at
-unpaired positions, the *pair* distribution at paired ones, and how those pairs covary. Its
-size is `clen`, the number of consensus positions it scores.
+An Rfam family is a set of RNA sequences that share an evolutionary origin, a shape, and a
+job in the cell, and that one covariance model can recognise together.
+
+That last clause is the practical one. A family is not a committee's opinion about
+classification. It is a claim that a single model is enough. When a model stops being
+enough, curators split the family in two.
+
+Each family gets a permanent accession like `RF00005` and a short name like `tRNA`.
+Accessions run up to `RF04360`, but only 4,227 of them exist. The missing 133 were retired,
+either merged into other families or withdrawn, and Rfam never reuses a number.
+
+## How a family gets built
+
+Six steps take a family from a handful of curated sequences to annotation across every
+genome in the collection. Here is the whole pipeline at once.
 
 <figure class="rf-fig">
-<img class="rf-light" src="images/model-length-light.svg" alt="Distribution of covariance model lengths; median 88 nucleotides.">
-<img class="rf-dark" src="images/model-length-dark.svg" alt="Distribution of covariance model lengths; median 88 nucleotides.">
+<img class="rf-light" src="images/pipeline-light.svg" alt="Six-stage pipeline: SEED, cmbuild, cmcalibrate, cmsearch, gathering cutoff, FULL, with the key statistic for each stage.">
+<img class="rf-dark" src="images/pipeline-dark.svg" alt="Six-stage pipeline: SEED, cmbuild, cmcalibrate, cmsearch, gathering cutoff, FULL, with the key statistic for each stage.">
 </figure>
 
-Median model length is **88 nucleotides** and 57% of models fall between 50 and 99. The
-extremes are instructive: the shortest model in Rfam is `RF01380` (HIV-1_SD) at **19
-positions**, a single small structural element; the longest is `RF02543`
-(LSU_rRNA_eukarya) at **3,401**, a model of the entire eukaryotic large ribosomal subunit.
+Notice where the people are: at the start, and again when the cutoff gets set. Everything in
+between runs the same way for every family in the release. So when two families differ in
+how much you can trust them, the difference is almost always in the seed alignment or in the
+cutoff. Both of those are recorded, and both are readable.
 
-Inside the model, base pairs live in *MATP* nodes — the states that score two columns
-jointly. And here the metadata reveals something easy to miss when reading about Rfam in
-the abstract.
+Which is why the four stages worth understanding are the seed, the model, the search and the
+cutoff. The rest of this article takes them in order.
+
+## It starts with a handful of sequences
+
+Every family starts as a small alignment, put together and checked by hand, of sequences
+somebody was sure about. The consensus shape is marked on it. This is called the **seed**,
+and it is the only genuinely curated part of Rfam.
+
+It is much smaller than most people expect.
+
+<figure class="rf-fig">
+<img class="rf-light" src="images/seed-size-light.svg" alt="Distribution of seed alignment sizes across all 4,227 families; the largest single bin is exactly two sequences.">
+<img class="rf-dark" src="images/seed-size-dark.svg" alt="Distribution of seed alignment sizes across all 4,227 families; the largest single bin is exactly two sequences.">
+</figure>
+
+The median seed holds five sequences. Nearly a quarter of all families, 1,033 of them, were
+built from exactly two.
+
+That sounds alarming and mostly isn't. A covariance model does not need many sequences. It
+needs *different* ones. Two sequences that disagree in the right places teach the model more
+about which columns are paired than fifty nearly identical ones would.
+
+But there is a real limit hiding in that bar, and it is worth naming.
+
+<div class="rf-call">
+With two sequences you can see that they agree. You cannot see them changing together. A
+two-sequence seed can <b>state</b> a shape, usually one taken from a paper or from folding
+software, but it cannot <b>show</b> you that shape from the alignment itself.
+</div>
+
+At the other end, 25 families have seeds of more than 500 sequences. The largest is
+`RF03160` (twister-P1) with 1,613, and families that big usually come from a large automatic
+alignment that was then cleaned up in bulk. Add every seed in the database together and you
+get 109,390 sequences that a human being has actually looked at. Everything else is inferred
+from them.
+
+## Building the model
+
+The seed goes into a program called `cmbuild`, which turns the alignment and its shape
+annotation into a covariance model. Every family in the release was built with the same
+command. The pipeline does not get tuned per family.
+
+The model learns which columns are paired, what letters show up at the unpaired positions,
+what *pairs* show up at the paired ones, and how those pairs move together. Its size is
+recorded as `clen`, the number of consensus positions it scores.
+
+<figure class="rf-fig">
+<img class="rf-light" src="images/model-length-light.svg" alt="Distribution of covariance model lengths; the median is 88 nucleotides.">
+<img class="rf-dark" src="images/model-length-dark.svg" alt="Distribution of covariance model lengths; the median is 88 nucleotides.">
+</figure>
+
+The typical model covers 88 nucleotides, and 57% of them fall between 50 and 99. The two
+extremes are a nice illustration of the range Rfam has to cover. The smallest model in the
+database, `RF01380`, scores 19 positions, which is a single small structural element. The
+largest, `RF02543`, scores 3,401, and models the entire large subunit of the eukaryotic
+ribosome.
+
+Inside the model, every base pair is a specific kind of node. Which raises an obvious
+question: how many families actually have any?
 
 <figure class="rf-fig">
 <img class="rf-light" src="images/no-basepair-light.svg" alt="Share of families with zero base-paired nodes, by RNA type: 99.1% of lncRNA families have none.">
 <img class="rf-dark" src="images/no-basepair-dark.svg" alt="Share of families with zero base-paired nodes, by RNA type: 99.1% of lncRNA families have none.">
 </figure>
 
-**347 families — 8.2% of the release — have no consensus base pair at all.** Zero paired
-nodes. Whatever else they are, they are not scoring structure: a covariance model with no
-pairs degenerates into a profile HMM. A perfectly respectable sequence model, just not the
-thing that makes Rfam distinctive.
+347 families, 8.2% of the release, contain no consensus base pair at all. Not a small
+number of pairs. None. Whatever those models are doing, they are not scoring structure. A
+covariance model with no pairs collapses into an ordinary sequence profile, which is a
+perfectly respectable tool but not the thing that makes Rfam special.
 
-The pattern is not random. Of 218 lncRNA families, **216 have no pairs**; so do 126 of 796
-snoRNA families. That makes biological sense — long non-coding RNAs often have no
-well-determined consensus fold, and box C/D snoRNAs are defined largely by short sequence
-motifs — but it changes how you read a hit. If your sequence matches an Rfam lncRNA family,
-the evidence is sequence conservation alone. Useful; just not evidence of a shared fold.
+The pattern is not random, which is reassuring. Of 218 long non-coding RNA families, 216
+have no pairs, and so do 126 of the 796 snoRNA families. Both make biological sense. Long
+non-coding RNAs frequently have no agreed consensus fold, and one large class of snoRNAs is
+defined mainly by short sequence motifs rather than by shape.
 
-Which is why `structure_source` is worth reading. Across the release, **729 families** cite
-a published structure, **3,451** are marked `Predicted`, and 40 come from Pseudobase. The
-split by type is sharp: 91% of ribozyme families and 81% of riboswitch families have
-published structures, against 2.9% of snoRNA and 0.3% of miRNA families.
+It does change how you read a result, though. If your sequence matches an Rfam lncRNA
+family, the evidence behind that match is sequence similarity and nothing else. Still
+useful. Just not evidence that anything is folding the same way.
 
-## Step three: calibration
+A related column is worth a look for the same reason. Across the release, 729 families cite
+a published structure, 3,451 are marked as predicted, and 40 come from a structure database.
+The split by type is sharp: 91% of ribozyme families and 81% of riboswitch families point to
+a published structure, against 2.9% of snoRNA families and 0.3% of microRNA families.
 
-Before a model can search anything, `cmcalibrate` runs it against random sequence to fit
-the extreme-value distribution that turns raw bit scores into E-values. The fitted
-parameters are in the table: median λ of 0.597, median μ of −5.07, from a median of
-**267,635 calibration hits** against a 1.6 Mb random database per family.
+## Turning the model loose
 
-Pure infrastructure, easy to skip past — but it is why an Rfam bit score means the same
-thing across families of wildly different length. Without it, comparing a 19-position
-model's score to a 3,401-position model's score would be meaningless.
+Before a model can be used it gets calibrated, which means running it against random
+sequence so that its raw scores can be converted into meaningful probabilities. This is
+plumbing, but it is the reason a score from a 19-position model can be compared to a score
+from a 3,401-position model at all.
 
-## Step four: the search
+Then the calibrated model is run against Rfamseq, the fixed collection of sequence that each
+release is built on. For Rfam 15 that is roughly 1.46 trillion nucleotides drawn from 26,106
+genomes. Every family in the release is searched against exactly the same space, which is
+what makes scores comparable from one family to the next.
 
-Then `cmsearch` runs the calibrated model against **Rfamseq**, the fixed sequence collection
-each release is built on — for Rfam 15, about 1.46 × 10¹² nucleotides from 26,106 genomes.
+## Somebody draws a line
 
-The command line is recorded per family, and one argument is a window into the scale:
+A search returns a ranked list, and someone has to decide where the family ends. Rfam
+records that decision as three numbers.
 
-```text
-cmsearch --cpu 4 --verbose --nohmmonly -T 24.99 -Z 2958934 CM SEQDB
-```
+- **GA**, the gathering cutoff. This is the threshold that was actually applied. Score at or
+  above GA and you are in the family.
+- **TC**, the trusted cutoff. The score of the *worst sequence that was kept*.
+- **NC**, the noise cutoff. The score of the *best sequence that was rejected*.
 
-`-Z 2958934` sets the effective database size in megabases — **roughly three terabases**,
-close to twice Rfamseq because both strands are searched. The value is **identical for all
-4,227 families**, which is what makes cross-family E-values comparable. Only `-T`, the
-reporting threshold, varies, from 13.33 to 80.00 bits.
-
-## Step five: the cutoff, and the number that lies
-
-Search results have to be cut somewhere. Rfam records that decision as three bit scores:
-
-- **GA**, the gathering cutoff — the threshold actually applied. At or above GA, you are in
-  the family.
-- **TC**, the trusted cutoff — the score of the *lowest-scoring sequence kept*.
-- **NC**, the noise cutoff — the score of the *highest-scoring sequence rejected*.
-
-GA is a curator's choice. TC and NC are observations about where that choice landed.
+GA is a judgement call. TC and NC are just observations about where that call landed.
 
 <figure class="rf-fig">
-<img class="rf-light" src="images/cutoffs-light.svg" alt="Bit-score number lines for two families showing GA, TC and NC, and the margin between the worst kept and best rejected hit.">
-<img class="rf-dark" src="images/cutoffs-dark.svg" alt="Bit-score number lines for two families showing GA, TC and NC, and the margin between the worst kept and best rejected hit.">
+<img class="rf-light" src="images/cutoffs-light.svg" alt="Bit-score number lines for two families showing GA, TC and NC, and the gap between the worst kept hit and the best rejected one.">
+<img class="rf-dark" src="images/cutoffs-dark.svg" alt="Bit-score number lines for two families showing GA, TC and NC, and the gap between the worst kept hit and the best rejected one.">
 </figure>
 
-Median GA across the release is 63.0 bits, ranging from 28 to 820. In 897 families GA and
-TC are identical — the threshold sits exactly on the weakest accepted hit.
+The typical cutoff sits at 63 bits, with the full range running from 28 to 820. In 897
+families GA and TC are the same number, meaning the threshold landed exactly on the weakest
+sequence that made it in.
 
-Now the interesting quantity: the **TC − NC margin**, the empty space between the worst
-thing kept and the best thing thrown away. **1,457 families (34.5%) have a margin of one
-bit or less**, and 569 sit at 0.1 bits.
+## The number that fooled me
 
-The obvious reading is that those families are knife-edge calls — that the curator drew a
-line through genuinely ambiguous evidence, and hits near the threshold are coin flips. That
-reading is wrong, and the table proves it.
+Look again at that figure and one quantity jumps out: the gap between TC and NC. The empty
+space between the worst thing kept and the best thing thrown out. It feels like a confidence
+score. A wide gap means the family is cleanly separated from everything else; a narrow gap
+means the curator was cutting through genuinely murky evidence.
+
+1,457 families, more than a third of the release, have a gap of one bit or less. 569 of them
+sit at a tenth of a bit. On that reading, a third of Rfam is balanced on a knife edge, and
+any borderline match to those families is a coin flip.
+
+That reading is wrong, and the table itself gives it away.
 
 <figure class="rf-fig">
-<img class="rf-light" src="images/margin-vs-hits-light.svg" alt="Median TC minus NC margin by number of hits: families with 10,000+ hits all sit at the 0.1-bit floor, while families with no hits have a median margin of 44 bits.">
-<img class="rf-dark" src="images/margin-vs-hits-dark.svg" alt="Median TC minus NC margin by number of hits: families with 10,000+ hits all sit at the 0.1-bit floor, while families with no hits have a median margin of 44 bits.">
+<img class="rf-light" src="images/margin-vs-hits-light.svg" alt="Median TC minus NC gap by number of hits: every family with more than 10,000 hits sits at the 0.1-bit floor, while families with no hits have a median gap of 44 bits.">
+<img class="rf-dark" src="images/margin-vs-hits-dark.svg" alt="Median TC minus NC gap by number of hits: every family with more than 10,000 hits sits at the 0.1-bit floor, while families with no hits have a median gap of 44 bits.">
 </figure>
 
-Every bit score in the table is stored to one decimal place, so **0.1 is the smallest gap
-that can exist**. And the margin tracks family size almost perfectly: the rank correlation
-between hit count and margin is **−0.77**. Every single family with more than 10,000 hits
-sits at exactly 0.1 bits. Families that find nothing have a median margin of 44 bits.
+Every score in the table is stored to one decimal place. So a tenth of a bit is not a small
+gap. It is the *smallest gap that can be written down*. And the gap turns out to track how
+big the family is, almost perfectly: the rank correlation between the two is −0.77. Every
+single family with more than ten thousand matches sits at exactly one tenth of a bit.
+Families that match nothing at all have a median gap of 44 bits.
 
-Of course they do. If a family matches five million sequences, the score distribution near
-the cutoff is dense — there is a hit at every 0.1-bit tick, so the best rejected one is
-always one tick below the worst kept one. If a family matches four sequences, the nearest
-non-member might be 40 bits away simply because there is nothing in between.
+Once you see it, it is obvious. If a family matches five million sequences, the scores near
+the cutoff are packed solid. There is a sequence at every tenth of a bit, so the best
+rejected one is always going to be one notch below the worst accepted one. If a family
+matches four sequences, the nearest non-member might be forty bits away, simply because
+there is nothing in between.
 
 <div class="rf-call">
-The TC − NC margin measures <b>how crowded the score distribution is</b>, not how confident
-the curator was. The families with the tightest margins in Rfam are tRNA, 5S rRNA, U1, U2
-and TPP — the most thoroughly established families in the database.
+The gap between TC and NC measures <b>how crowded the scores are near the cutoff</b>, which
+is mostly a measure of family size. It is not a measure of how sure the curator was. The
+families with the tightest gaps in all of Rfam are tRNA, 5S ribosomal RNA, U1, U2 and TPP,
+which are about the best established families in the database.
 </div>
 
-So the margin is not useless, but it is only readable in one direction. A *wide* margin on
-a *small* family tells you the model separates cleanly from everything nearby. A narrow
-margin on a large family tells you nothing except that the family is large.
+The number is not useless, but it only reads in one direction. A wide gap on a small family
+does tell you the model separates cleanly from its neighbours. A narrow gap on a large
+family tells you nothing at all except that the family is large.
 
-A more honest per-family number is GA divided by model length — the bits of evidence the
-curator demanded per consensus position.
-
-<figure class="rf-fig">
-<img class="rf-light" src="images/bits-per-position-light.svg" alt="Median gathering cutoff per consensus position by RNA type, from CRISPR at 1.22 down to rRNA at 0.07.">
-<img class="rf-dark" src="images/bits-per-position-dark.svg" alt="Median gathering cutoff per consensus position by RNA type, from CRISPR at 1.22 down to rRNA at 0.07.">
-</figure>
-
-The median is 0.71. For rRNA families it is 0.07 — a 967-position model can afford to be
-uncertain at any given column because there are so many of them. For a 37-position CRISPR
-model it is 1.22. Short models must be far more confident per position to clear a
-defensible total, which is the quantitative version of an intuition most people already
-have about short motifs.
-
-## Step six: what comes out
-
-What survives the cutoff becomes the family's **FULL** region set — the answer to "where
-else does this RNA occur".
+A more honest per-family number is the cutoff divided by the model length, which works out
+to how much evidence the curator demanded from each column.
 
 <figure class="rf-fig">
-<img class="rf-light" src="images/full-hits-light.svg" alt="Distribution of FULL region counts per family; median 24, with 219 families finding nothing.">
-<img class="rf-dark" src="images/full-hits-dark.svg" alt="Distribution of FULL region counts per family; median 24, with 219 families finding nothing.">
+<img class="rf-light" src="images/bits-per-position-light.svg" alt="Median gathering cutoff per consensus position by RNA type, from CRISPR at 1.22 down to ribosomal RNA at 0.07.">
+<img class="rf-dark" src="images/bits-per-position-dark.svg" alt="Median gathering cutoff per consensus position by RNA type, from CRISPR at 1.22 down to ribosomal RNA at 0.07.">
 </figure>
 
-The median family finds **24 sequences**. A third find fewer than ten. And **219 families
-find nothing at all** — their model, run against Rfamseq, returns no region above GA. These
-are usually families whose members are not in the genome collection this release is built
-on: real, described in the literature, currently unrecoverable by the search.
+The typical family asks for 0.71 bits per column. Ribosomal RNA families ask for 0.07,
+because when your model is 967 positions long you can afford to be unsure about any
+particular one. A 37-position CRISPR model asks for 1.22, because it cannot. That is the
+arithmetic behind an instinct most people already have about short motifs: the shorter the
+pattern, the more convincing each part of it has to be.
 
-More broadly, **916 families (21.7%) recover fewer sequences than they have seed sequences**
-and 194 recover exactly as many. Same explanation: a seed may contain sequences drawn from
-outside Rfamseq, so there is no guarantee the search re-finds them. For the median family,
-the search multiplies its curated seed about **4.7-fold**. At the top of the range,
-`RF00436` (UnaL2) turns 30 curated sequences into 493,311 regions — a 16,444-fold
-amplification.
+## What comes out the other end
 
-## The shape of the release
-
-Now the part that surprises people who have only read the family count.
+Everything that clears the cutoff becomes the family's set of matched regions, which is the
+answer to the question you started with: where else does this RNA occur?
 
 <figure class="rf-fig">
-<img class="rf-light" src="images/top-families-light.svg" alt="The ten largest families by FULL regions; tRNA alone holds 53.1% of the database.">
-<img class="rf-dark" src="images/top-families-dark.svg" alt="The ten largest families by FULL regions; tRNA alone holds 53.1% of the database.">
+<img class="rf-light" src="images/full-hits-light.svg" alt="Distribution of matched regions per family; the median is 24, and 219 families match nothing.">
+<img class="rf-dark" src="images/full-hits-dark.svg" alt="Distribution of matched regions per family; the median is 24, and 219 families match nothing.">
 </figure>
 
-**One family holds more than half the database.** `RF00005` (tRNA) accounts for 5,335,975
-of the 10,054,398 FULL regions. The top five hold 70.9%. The top hundred hold 91.3%.
+The typical family finds 24 sequences. A third of them find fewer than ten. And 219 families
+find nothing whatsoever: run the model against the collection and not one region clears the
+bar. Those are usually real families whose members simply are not in the genome collection
+this release was built from. Described in the literature, currently invisible to the search.
+
+There is a broader version of the same effect. 916 families, 21.7% of the release, end up
+with fewer matches than they had curated seed sequences, and another 194 come out exactly
+even. Same explanation: a seed can contain sequences from outside the search collection, so
+nothing guarantees the search will find them again.
+
+For the typical family, the search multiplies the curated seed about fivefold. At the far
+end of the scale, `RF00436` turns 30 curated sequences into 493,311 matched regions.
+
+## Rfam is mostly one family
+
+Here is the part that surprises people who have only ever seen the family count.
 
 <figure class="rf-fig">
-<img class="rf-light" src="images/concentration-light.svg" alt="Stacked bar showing tRNA at 53.1%, ranks 2–5 at 17.9%, ranks 6–100 at 20.4%, and the remaining 4,127 families at 8.7%.">
-<img class="rf-dark" src="images/concentration-dark.svg" alt="Stacked bar showing tRNA at 53.1%, ranks 2–5 at 17.9%, ranks 6–100 at 20.4%, and the remaining 4,127 families at 8.7%.">
+<img class="rf-light" src="images/top-families-light.svg" alt="The ten largest families by matched regions; tRNA alone holds 53.1% of the database.">
+<img class="rf-dark" src="images/top-families-dark.svg" alt="The ten largest families by matched regions; tRNA alone holds 53.1% of the database.">
 </figure>
 
-The remaining 4,127 families — 97.6% of Rfam by family count — share 8.7% of its sequences.
-
-This matters whenever you compute anything over "all of Rfam". An unweighted average across
-families and a sequence-weighted average are answering different questions, and for this
-database they will not resemble each other.
-
-The same asymmetry shows up when you compare how families are distributed by RNA type
-against how *sequences* are distributed:
+One family holds more than half the database. `RF00005`, transfer RNA, accounts for
+5,335,975 of the 10,054,398 matched regions. The top five families hold 70.9% between them.
+The top hundred hold 91.3%.
 
 <figure class="rf-fig">
-<img class="rf-light" src="images/family-vs-sequence-light.svg" alt="Grouped bars comparing each RNA type's share of families with its share of sequences; miRNA is 37.8% of families but 7.4% of sequences, tRNA is 0.05% of families but 53.1% of sequences.">
-<img class="rf-dark" src="images/family-vs-sequence-dark.svg" alt="Grouped bars comparing each RNA type's share of families with its share of sequences; miRNA is 37.8% of families but 7.4% of sequences, tRNA is 0.05% of families but 53.1% of sequences.">
+<img class="rf-light" src="images/concentration-light.svg" alt="Stacked bar showing tRNA at 53.1%, ranks 2 to 5 at 17.9%, ranks 6 to 100 at 20.4%, and the remaining 4,127 families at 8.7%.">
+<img class="rf-dark" src="images/concentration-dark.svg" alt="Stacked bar showing tRNA at 53.1%, ranks 2 to 5 at 17.9%, ranks 6 to 100 at 20.4%, and the remaining 4,127 families at 8.7%.">
 </figure>
 
-miRNA is 37.8% of all families and 7.4% of all sequences. rRNA is 14 families — 0.3% — and
-8.9% of sequences. Two tRNA families are 0.05% of the database by family count and 53.1% by
-sequence count.
+Which leaves the other 4,127 families, 97.6% of Rfam if you count families, sharing 8.7% of
+the sequences.
+
+This is worth remembering any time you compute something across "all of Rfam". Averaging
+across families and averaging across sequences are answers to two different questions, and
+in this database the two answers will not look anything like each other.
+
+The same lopsidedness shows up if you sort by type of RNA.
+
+<figure class="rf-fig">
+<img class="rf-light" src="images/family-vs-sequence-light.svg" alt="Grouped bars comparing each RNA type's share of families with its share of sequences; microRNA is 37.8% of families but 7.4% of sequences, tRNA is 0.05% of families but 53.1% of sequences.">
+<img class="rf-dark" src="images/family-vs-sequence-dark.svg" alt="Grouped bars comparing each RNA type's share of families with its share of sequences; microRNA is 37.8% of families but 7.4% of sequences, tRNA is 0.05% of families but 53.1% of sequences.">
+</figure>
+
+MicroRNAs are 37.8% of all families and 7.4% of all sequences. Ribosomal RNA is 14 families,
+which is 0.3% of them, and 8.9% of sequences. The two tRNA families are 0.05% of the
+database by family count and 53.1% of it by sequence count.
 
 "Rfam is mostly microRNAs" and "Rfam is mostly tRNA" are both true statements about the same
-release, of different things.
+release. They are just statements about different things.
 
-The full per-type picture is also a decent map of how curation practice differs across RNA
-classes:
+Broken out fully, the per-type picture doubles as a map of how curation practice varies
+across kinds of RNA.
 
-| Type | Families | Median seed | Median FULL | Median species | Median model (nt) | Published structure |
+| Type | Families | Median seed | Median matches | Median species | Median model (nt) | Published structure |
 |---|---|---|---|---|---|---|
 | miRNA | 1,598 | 3 | 19 | 9 | 82 | 0.3% |
 | snoRNA | 796 | 5 | 63 | 29 | 93 | 2.9% |
@@ -367,95 +402,99 @@ classes:
 | antitoxin | 11 | 17 | 29 | 41 | 77 | 45.5% |
 | tRNA | 2 | 532 | 2,670,093 | 8,878 | 81 | 100% |
 
-Riboswitches and leaders stand out: large seeds, published structures, hits across hundreds
-of species. Those are the families where the method is working exactly as designed. miRNA
-and CRISPR sit at the other end — tiny seeds, no published structures, narrow taxonomic
-spread — which is a statement about how those families are generated, not about whether
-they are real.
+Riboswitches and leader sequences stand out at one end: big seeds, published structures,
+matches across hundreds of species. Those are the families where the method is doing exactly
+what it was designed to do. MicroRNA and CRISPR families sit at the other end with tiny
+seeds, no published structures and a narrow taxonomic spread, which says something about how
+those families are generated rather than about whether they are real.
 
-## How far each family reaches
+## Breadth, not depth
 
-One more cross-section: how many species a family is found in, against how many sequences
-it recovers.
-
-<figure class="rf-fig">
-<img class="rf-light" src="images/species-heatmap-light.svg" alt="Heatmap of families binned by species represented and sequences found; the mass lies on the diagonal.">
-<img class="rf-dark" src="images/species-heatmap-dark.svg" alt="Heatmap of families binned by species represented and sequences found; the mass lies on the diagonal.">
-</figure>
-
-The mass sits on the diagonal, and that is the finding. The median family recovers **exactly
-1.00 sequences per species** it appears in. Rfam's ten million regions are mostly breadth —
-one copy in each of many organisms — rather than depth.
-
-The cells right of the diagonal are the exceptions worth knowing about: families with heavy
-per-species duplication. tRNA is the extreme, with 5.3M regions across 14,413 species,
-about 370 per species. At the other end, 295 families are found in a **single species**;
-211 of those are microRNA families, exactly what you would expect from families derived
-from species-specific miRBase entries.
-
-## What this table cannot tell you
-
-Being honest about the limits of a dataset is part of using it, and this one has several —
-including two that would produce confidently wrong charts if you did not check first:
-
-- **`number_3d_structures`, `num_genome_seq` and `num_refseq` are zero in every row**, and
-  `num_pseudonokts` is empty throughout. These columns are not populated in this export, so
-  nothing about 3D structure coverage or RefSeq overlap can be read from it. Rfam 15.0's
-  release notes *do* describe structure-informed curation — 65 families improved using
-  experimental 3D structures, pseudoknots added to 42 — but that information is not here.
-- **`created` is not a history of Rfam.** 2,336 of the 4,227 families carry a creation
-  timestamp from a single overnight batch beginning at 20:41 on 3 October 2013. That is a
-  database migration, not a burst of curation. Any "families added per year" chart built on
-  this column is an artefact.
-- **`updated` reflects release mechanics.** 3,687 families were touched in September 2024
-  and 539 in December 2025 — the 15.0 and 15.1 release runs, not per-family revision dates.
-- **`match_pair_node` is a flag, not a count.** It records whether the model has any paired
-  node at all. It supports "this family has no consensus structure"; it does not support
-  "this family has *n* base pairs".
-- **Clans are absent**, so nothing here tells you which families overlap and need
-  reconciling against each other.
-
-For the record, the curation is startlingly concentrated: 175 distinct author strings across
-the release, with Griffiths-Jones SR credited on 1,635 families — 38.7% of Rfam.
-
-## Five things to check before you trust a hit
+One last cross-section. How many species does a family show up in, compared to how many
+sequences it matches?
 
 <figure class="rf-fig">
-<img class="rf-light" src="images/amplification-light.svg" alt="109,390 hand-curated seed sequences expand to 10,054,398 annotated regions, a 92-fold return.">
-<img class="rf-dark" src="images/amplification-dark.svg" alt="109,390 hand-curated seed sequences expand to 10,054,398 annotated regions, a 92-fold return.">
+<img class="rf-light" src="images/species-heatmap-light.svg" alt="Heatmap of families binned by species represented and sequences matched; the mass lies along the diagonal.">
+<img class="rf-dark" src="images/species-heatmap-dark.svg" alt="Heatmap of families binned by species represented and sequences matched; the mass lies along the diagonal.">
 </figure>
 
-When a family matters to your conclusion, open its page and read, in order:
+Almost everything sits on the diagonal, and that is the finding. The typical family matches
+exactly one sequence per species it appears in. Rfam's ten million regions are mostly a
+story about breadth, one copy in each of a great many organisms, rather than about depth.
 
-1. **`num_seed`.** Five or fewer is the norm, not a red flag — but two means the alignment
-   cannot itself demonstrate covariation.
-2. **Whether the model has base pairs.** For lncRNA and many snoRNA families it does not,
-   and your match is sequence evidence only.
-3. **`structure_source`.** `Published` and `Predicted` are very different claims about the
-   consensus fold.
-4. **TC − NC, read in context.** A wide margin on a small family means the model separates
-   cleanly. A narrow margin on a large family means nothing at all — check `num_full`
-   before you interpret it.
-5. **`num_full` and `number_of_species`.** A family with 4 hits in 1 species and a family
-   with 554 hits in 527 species are both "an Rfam family", and they support very different
-   inferences.
+The cells to the right of the diagonal are the interesting exceptions, families where a
+single genome carries many copies. tRNA is the extreme case, with 5.3 million regions across
+14,413 species, roughly 370 copies per genome. At the opposite corner, 295 families turn up
+in a single species, and 211 of those are microRNA families, which is what you would expect
+from families built out of species-specific entries in a microRNA database.
 
-Which brings us back to your 180-nucleotide sequence. Run it through Infernal against the
-Rfam models and you may get a family assignment — but the assignment is the beginning of
-the question, not the end. A hit against a riboswitch family with a 58-sequence seed and a
-published structure is a finding. A hit against a two-sequence lncRNA family whose model
-contains no base pairs is a hypothesis, and the table just told you which one you have.
+## What the table will not tell you
 
-None of this is criticism of Rfam. It is a 4,227-model database, uniformly built, honestly
-annotated, that turns 109,390 curated sequences into ten million usable annotations — a
-92-fold return on hand curation, with the provenance of every step left in the table for
-anyone who cares to check. The columns are there to be read. Reading them is how you find
-out which families will bear the weight you are about to put on them.
+Knowing where a dataset goes quiet is part of using it. Three things are worth flagging,
+because each one will produce a confident and wrong answer if you don't check.
+
+The columns for 3D structure counts and reference-sequence overlap are zero in every single
+row. They are simply not populated in this export, so nothing about structural coverage can
+be read from it, even though the release notes do describe structure-informed curation
+happening.
+
+The `created` column is not a history of Rfam. 2,336 of the 4,227 families carry a creation
+timestamp from one overnight batch starting at 20:41 on 3 October 2013. That is a database
+migration, not a burst of curation, and any chart of families added per year built on this
+column is fiction. The `updated` column has the same problem in a different shape: it
+reflects when release pipelines ran, not when anybody revised a family.
+
+And clans are missing. Rfam groups related families into clans so that overlapping matches
+from sibling models can be reconciled instead of double counted, but that information lives
+in a different table. Nothing here tells you which families overlap.
+
+## Five things to check before you trust a match
+
+<figure class="rf-fig">
+<img class="rf-light" src="images/amplification-light.svg" alt="109,390 hand-curated seed sequences expand to 10,054,398 matched regions, a 92-fold return.">
+<img class="rf-dark" src="images/amplification-dark.svg" alt="109,390 hand-curated seed sequences expand to 10,054,398 matched regions, a 92-fold return.">
+</figure>
+
+When a family actually matters to your conclusion, open its page and read these five things,
+in this order.
+
+1. **How many sequences are in the seed.** Five or fewer is normal and not a warning sign.
+   Two means the alignment cannot demonstrate the shape on its own.
+2. **Whether the model contains any base pairs.** For long non-coding RNAs and many snoRNAs
+   it does not, and your match rests on sequence similarity alone.
+3. **Where the structure came from.** "Published" and "predicted" are very different claims
+   about the same field.
+4. **The gap between TC and NC, read in context.** A wide gap on a small family means the
+   model separates cleanly. A narrow gap on a large family means nothing. Check the match
+   count before you interpret it.
+5. **The match count and the species count together.** A family with 4 matches in 1 species
+   and a family with 554 matches in 527 species are both "an Rfam family", and they support
+   very different conclusions.
+
+Which brings us back to your 180 letters of bacterial DNA. Run them against the Rfam models
+and you may well get a family name back. The name is where the question starts, though, not
+where it ends. A match to a riboswitch family with a 58-sequence seed and a published
+structure is a finding you can write up. A match to a two-sequence family whose model
+contains no base pairs at all is a hypothesis. The table will tell you which one you are
+holding.
+
+None of this is a complaint about Rfam. It is 4,227 models, built the same way, honestly
+annotated, turning 109,390 curated sequences into ten million usable annotations, with the
+provenance of every step left in plain sight for anyone who wants to check. The columns are
+there to be read. Reading them is how you find out which families will carry the weight you
+are about to put on them.
+
+If you spot a correction, or have a question about any of this, reach me on
+[LinkedIn](https://www.linkedin.com/in/janaksharma) or
+[GitHub](https://github.com/Janak-Sh). I would rather hear about an error than leave it
+sitting here.
 
 ---
 
-*Data: Rfam 15.1 family metadata (4,227 rows, January 2026), from
-[rfam.org](https://rfam.org/). Rfamseq composition and release changes from
-[Rfam 15: RNA families database in 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11701678/),
-Nucleic Acids Research. Every figure is computed directly from that table; percentages are
-over all 4,227 families unless stated otherwise, and medians are exact, not interpolated.*
+*Data: Rfam 15.1 family metadata, 4,227 rows, January 2026, from
+[rfam.org](https://rfam.org/). Details of the sequence collection and of what changed in
+this release come from
+[Rfam 15: RNA families database in 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11701678/)
+in Nucleic Acids Research. Every figure is computed directly from that table. Percentages
+are over all 4,227 families unless stated otherwise, and medians are exact rather than
+interpolated.*

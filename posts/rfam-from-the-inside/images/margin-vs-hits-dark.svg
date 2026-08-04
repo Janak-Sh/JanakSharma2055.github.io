@@ -7,22 +7,22 @@
 <path d="M150 60h356.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H150z" fill="#1bae87"/>
 <text x="520.0" y="72" font-size="11.5" fill="#E7EAF0" font-weight="600">44.1 bits</text>
 <text x="520.0" y="84" font-size="10" fill="#8E96A2">1% sit at the 0.1 floor</text>
-<text x="138" y="106" font-size="11.5" fill="#C3C9D2" text-anchor="end">1–9</text>
+<text x="138" y="106" font-size="11.5" fill="#C3C9D2" text-anchor="end">1-9</text>
 <text x="138" y="118" font-size="10" fill="#8E96A2" text-anchor="end">1,231 families</text>
 <path d="M150 94h230.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H150z" fill="#1bae87"/>
 <text x="394.2857142857143" y="106" font-size="11.5" fill="#E7EAF0" font-weight="600">28.7 bits</text>
 <text x="394.2857142857143" y="118" font-size="10" fill="#8E96A2">0% sit at the 0.1 floor</text>
-<text x="138" y="140" font-size="11.5" fill="#C3C9D2" text-anchor="end">10–99</text>
+<text x="138" y="140" font-size="11.5" fill="#C3C9D2" text-anchor="end">10-99</text>
 <text x="138" y="152" font-size="10" fill="#8E96A2" text-anchor="end">1,354 families</text>
 <path d="M150 128h18.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H150z" fill="#1bae87"/>
 <text x="182.0408163265306" y="140" font-size="11.5" fill="#E7EAF0" font-weight="600">2.7 bits</text>
 <text x="182.0408163265306" y="152" font-size="10" fill="#8E96A2">4% sit at the 0.1 floor</text>
-<text x="138" y="174" font-size="11.5" fill="#C3C9D2" text-anchor="end">100–999</text>
+<text x="138" y="174" font-size="11.5" fill="#C3C9D2" text-anchor="end">100-999</text>
 <text x="138" y="186" font-size="10" fill="#8E96A2" text-anchor="end">1,064 families</text>
 <path d="M150 162h0.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H150z" fill="#1bae87"/>
 <text x="164.08163265306123" y="174" font-size="11.5" fill="#E7EAF0" font-weight="600">0.5 bits</text>
 <text x="164.08163265306123" y="186" font-size="10" fill="#8E96A2">24% sit at the 0.1 floor</text>
-<text x="138" y="208" font-size="11.5" fill="#C3C9D2" text-anchor="end">1,000–9,999</text>
+<text x="138" y="208" font-size="11.5" fill="#C3C9D2" text-anchor="end">1,000-9,999</text>
 <text x="138" y="220" font-size="10" fill="#8E96A2" text-anchor="end">314 families</text>
 <rect x="150" y="196" width="1.5" height="16" fill="#1bae87"/>
 <text x="162" y="208" font-size="11.5" fill="#E7EAF0" font-weight="600">0.1 bits</text>

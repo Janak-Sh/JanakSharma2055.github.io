@@ -2,9 +2,9 @@
 <text x="0" y="14" font-size="14" fill="#14171C" font-weight="680" letter-spacing="-.01em">Three numbers decide what is in the family</text>
 <text x="0" y="32" font-size="11.5" fill="#5A616B">GA is the curator’s cutoff; TC and NC just record where it landed</text>
 <circle cx="5" cy="46" r="4" fill="none" stroke="#C3C2B7" stroke-width="1.3"/>
-<text x="15" y="50" font-size="10.5" fill="#5A616B">scored below GA — discarded</text>
+<text x="15" y="50" font-size="10.5" fill="#5A616B">scored below GA, discarded</text>
 <circle cx="205" cy="46" r="4" fill="#0c7b60"/>
-<text x="215" y="50" font-size="10.5" fill="#5A616B">scored at or above GA — kept</text>
+<text x="215" y="50" font-size="10.5" fill="#5A616B">scored at or above GA, kept</text>
 <text x="0" y="114" font-size="11.5" fill="#14171C" font-weight="660" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>RF00234  glmS</text>
 <text x="0" y="130" font-size="10.5" fill="#5A616B">1,328 hits · a 0.6-bit gap</text>
 <rect x="352.9" y="98" width="36.2" height="40" rx="4" fill="#EEF0F2"/>

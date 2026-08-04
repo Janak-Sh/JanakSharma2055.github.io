@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" height="300" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'><rect width="700" height="300" fill="#F6F7F8"/>
 <text x="0" y="14" font-size="14" fill="#14171C" font-weight="680" letter-spacing="-.01em">The same two mutations, read two ways</text>
-<text x="0" y="32" font-size="11.5" fill="#5A616B">A hairpin whose third base pair flips from G–C to A–U</text>
+<text x="0" y="32" font-size="11.5" fill="#5A616B">A hairpin whose third base pair flips from G-C to A-U</text>
 <rect x="10" y="52" width="330" height="212" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
 <text x="22" y="74" font-size="12" fill="#14171C" font-weight="660">Scored position by position</text>
 <text x="22" y="90" font-size="10.5" fill="#5A616B">each column judged alone</text>
@@ -91,7 +91,7 @@
 <text x="643.0" y="170" font-size="12" fill="#333A44" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>G</text>
 <text x="660.0" y="170" font-size="12" fill="#333A44" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>C</text>
 <text x="372" y="212" font-size="11.5" fill="#14171C" font-weight="620">One compensating swap. Pair intact.</text>
-<text x="372" y="228" font-size="10.5" fill="#5A616B">G–C → A–U keeps the stem, so the model</text>
-<text x="372" y="241" font-size="10.5" fill="#5A616B">scores it as evidence — not as damage.</text>
+<text x="372" y="228" font-size="10.5" fill="#5A616B">G-C → A-U keeps the stem, so the model</text>
+<text x="372" y="241" font-size="10.5" fill="#5A616B">scores it as evidence, not as damage.</text>
 <text x="0" y="290" font-size="10.5" fill="#5A616B">This is the whole reason Rfam needs covariance models: the two changes are individually invisible and jointly meaningful.</text>
 </svg>

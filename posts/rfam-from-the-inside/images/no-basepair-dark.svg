@@ -17,5 +17,5 @@
 <text x="124" y="176" font-size="11.5" fill="#C3C9D2" text-anchor="end">every other type</text>
 
 <text x="142" y="176" font-size="11.5" fill="#E7EAF0" font-weight="600">0.0%</text>
-<text x="0" y="216" font-size="10.5" fill="#8E96A2">347 of 4,227 families (8.2%) have no consensus structure to score — their covariance model is really a profile HMM.</text>
+<text x="0" y="216" font-size="10.5" fill="#8E96A2">347 of 4,227 families (8.2%) have no consensus structure to score. their covariance model is really a profile HMM.</text>
 </svg>

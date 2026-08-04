@@ -47,6 +47,6 @@
 <text x="650.0" y="102" font-size="9.5" fill="#FFFFFF" text-anchor="middle" opacity=".78">the annotations</text>
 <text x="700" y="132" font-size="10.5" fill="#14171C" font-weight="600" text-anchor="end">10,054,398 regions</text>
 <text x="700" y="146" font-size="10.5" fill="#5A616B" text-anchor="end">median 24/family</text>
-<text x="0" y="184" font-size="10.5" fill="#5A616B">Only the first and fifth steps involve a person. Everything between them is the same command for all 4,227 families —</text>
+<text x="0" y="184" font-size="10.5" fill="#5A616B">Only the first and fifth steps involve a person. Everything between them is the same command for all 4,227 families,</text>
 <text x="0" y="198" font-size="10.5" fill="#5A616B">which is why family-to-family differences trace back to the seed and the cutoff, not to tuned parameters.</text>
 </svg>
