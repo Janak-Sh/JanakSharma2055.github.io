@@ -1,4 +1,4 @@
-# sharmajanak.com.np — Janak Sharma's portfolio
+# Janak Sharma's portfolio
 
 A fast, dependency-free **static** portfolio site. No build step, no framework:
 plain HTML + CSS + a little vanilla JavaScript. Blog posts are written in
