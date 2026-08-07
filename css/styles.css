@@ -179,6 +179,7 @@ a.course:hover .arw{transform:translate(2px,-2px);color:var(--accent-ink)}
 .tut-list a .ar{flex:0 0 auto;color:var(--muted);transition:transform .2s,color .2s}
 .tut-list a:hover .ar{transform:translateX(3px);color:var(--accent-ink)}
 .tut-list a .ar svg{width:18px;height:18px;display:block}
+.tut-list .tut-note{margin:8px 2px 0;color:var(--muted);font-size:.88rem;line-height:1.5;max-width:62ch}
 
 /* ---------- page head (blog etc.) ---------- */
 .page-head{margin-bottom:8px}

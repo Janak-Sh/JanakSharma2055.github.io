@@ -4,19 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>What Is a Neuron? · Deep Learning</title>
-  <meta name="description" content="Deep Learning, Chapter 1 — building intuition for the artificial neuron.">
+  <meta name="description" content="Deep Learning, Chapter 1. Build a neuron from scratch by turning its knobs yourself: weights, bias, activation functions, and why one neuron is never enough.">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <script>(function(){if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}})();</script>
   <link rel="stylesheet" href="/css/styles.css?v=8">
+  <link rel="stylesheet" href="lab.css?v=1">
 </head>
 <body>
 
-<!-- BOILERPLATE CHAPTER TEMPLATE — copy this file to start a new chapter, then:
+<!-- BOILERPLATE CHAPTER TEMPLATE. Copy this file to start a new chapter, then:
        1. update <title> and the eyebrow / h1
-       2. write the lesson inside .post-body (h2/h3, <p>, <pre><code>, blockquote, math)
+       2. write the lesson inside .post-body (h2/h3, <p>, <pre><code>, math)
        3. add a <li> for the chapter in ../index.html
-     Math: wrap inline in \( … \) or $ … $, and display in $$ … $$. -->
+     Math: wrap inline in \( … \) or $ … $, and display in $$ … $$.
+     Interactive figures: chrome lives in lab.css, behaviour in ch1.js. A figure is
+     a .lb card wrapping a scrollable stage (.lb-scroll > svg.lb-stage) plus empty
+     .lb-ctrls / .lb-btns / .lb-pills containers, which the script fills in. -->
 
 <div class="progress" id="progress"></div>
 
@@ -49,43 +53,353 @@
     <article>
       <div class="eyebrow">
         <span class="cat">Deep Learning · Chapter 1</span>
-        <span class="meta">6 min read</span>
+        <span class="meta">18 min read · 4 things to play with</span>
       </div>
       <h1 class="post">What Is a Neuron?</h1>
       <div class="post-rule"></div>
 
       <div class="post-body">
-        <p>Before we stack thousands of them into a network, let's understand the single unit everything is built from — and why it's really just a weighted sum with a twist.</p>
+        <p>Every neural network you’ve heard of is built out of one small part, copied over and over.
+        The same part sits inside the model that finishes your sentences and the one that spots a tumour
+        in a scan. It’s simpler than you’d expect. It multiplies a few numbers, adds them up, and
+        checks whether the total clears a bar. That’s the whole thing.</p>
 
-        <h2>The biological inspiration</h2>
-        <p>A biological neuron receives signals through its dendrites, and if the combined signal is strong enough, it "fires" down its axon to the next neuron. The idea we borrow is simple: <strong>combine many inputs, then decide whether to activate.</strong></p>
-        <blockquote><p>Think of a hiring decision. Each factor — experience, interview score, referral — carries a different <em>weight</em>. You add them up, and if the total clears some bar, you say yes. An artificial neuron does exactly this, with numbers.</p></blockquote>
+        <p>This chapter builds that part from scratch. You don’t need any machine learning, and you don’t need calculus. You do need to play with it. There are four figures below and all of them
+        move, so drag the sliders and see what happens. You’ll pick it up much faster that way than by
+        reading about it.</p>
 
-        <h2>The artificial neuron</h2>
-        <p>Given inputs \(x_1, x_2, \dots, x_n\), a neuron computes a weighted sum plus a bias, then passes it through an activation function \(f\):</p>
+        <!-- ===================================================== -->
+        <div class="lb-step">The setup</div>
+        <h2>One small, concrete job</h2>
+
+        <p>It’s much easier to follow this with a real example, so we’ll use the same one the whole way
+        through. You have data on a group of students. For each student you know two numbers: how many
+        hours they studied, and how many hours they slept the night before the exam. You also know
+        whether they passed.</p>
+
+        <p>You want a rule. Give it those two numbers for a new student, and it should answer
+        <em>pass</em> or <em>fail</em>.</p>
+
+        <p>That’s it. Two numbers in, one yes or no out. Swap the two numbers for the pixels of a photo
+        and the answer for “is this a cat”, and it’s the same job. The maths doesn’t care what the
+        numbers mean.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">False starts</div>
+        <h2>Two obvious ideas that don’t work</h2>
+
+        <p>Before the real answer, it helps to watch two simple rules fail. Each failure tells us
+        something the neuron needs.</p>
+
+        <h3>Attempt 1: just add the two numbers</h3>
+
+        <p>Try <span class="lb-n">studied + slept &gt; 12</span> and it breaks straight away. It treats
+        an hour of studying and an hour of sleeping as worth the same. They aren’t. Studying probably
+        counts for more. Sleep counts, but less. And if you added a third input like hours spent on your
+        phone, more of it should make passing <em>less</em> likely, not more.</p>
+
+        <p>So plain adding is too blunt. We need a way to say how much each input counts, including
+        counting against.</p>
+
+        <div class="lb-idea">
+          <div class="lab">What the first failure tells us</div>
+          <p>Give each input its own multiplier, called its <strong>weight</strong>. A big weight means
+          the input matters a lot. A weight near zero means ignore it. A negative weight means more of
+          this makes the answer <em>less</em> likely.</p>
+          <p>So instead of <span class="lb-n">x₁ + x₂</span> we use <span class="lb-n">w₁·x₁ + w₂·x₂</span>.</p>
+        </div>
+
+        <h3>Attempt 2: weights on their own</h3>
+
+        <p>Closer, but there’s still a hole. The rule now says pass when
+        <span class="lb-n">w₁·x₁ + w₂·x₂ &gt; 0</span>. Think about a student who studied
+        <span class="lb-n">0</span> hours and slept <span class="lb-n">0</span> hours. The total is
+        <span class="lb-n">0</span> whatever the weights are. That student sits exactly on the fence
+        forever, and no amount of tuning will move them.</p>
+
+        <p>The bigger issue is that we can’t make the rule strict or lenient. We can change how much
+        each input counts, but not where the bar sits. Passing ought to need a decent total, not just
+        anything above zero.</p>
+
+        <div class="lb-idea">
+          <div class="lab">What the second failure tells us</div>
+          <p>Add one more number that’s not tied to any input. It’s called the <strong>bias</strong>,
+          and it sets the bar. A bias of <span class="lb-n">−9</span> means the weighted inputs have to
+          add up to more than <span class="lb-n">9</span> before the neuron says yes.</p>
+          <p>Weights decide <em>what matters</em>. The bias decides <em>how hard it is</em>.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">The neuron</div>
+        <h2>Turn the knobs yourself</h2>
+
+        <p>Put both fixes together and you have an artificial neuron. Here it is, wired up and running.
+        The two circles on the left are the inputs. Each wire’s thickness is its weight, so a thick wire
+        matters a lot and a thin one barely registers. When a wire turns
+        <span style="color:var(--lb-c3);font-weight:640">orange</span> the weight has gone negative, and
+        that input now counts <em>against</em> passing.</p>
+
+        <div class="lb" id="w-neuron">
+          <div class="lb-h">A neuron, with nothing hidden <span class="lb-tag">drag anything</span></div>
+          <p class="lb-sub">Everything the neuron knows is in the five sliders. Move one and watch the change
+          travel all the way to the answer on the right.</p>
+          <div class="lb-scroll"><svg class="lb-stage flat" viewBox="0 0 780 370" role="img"
+               aria-label="Diagram of a single neuron: two inputs multiplied by weights, summed with a bias, passed through a sigmoid, producing an output."></svg></div>
+          <div class="lb-calc"></div>
+          <div class="lb-ctrls"></div>
+          <div class="lb-btns"></div>
+          <p class="lb-hint"><b>Try this.</b> Drag <b>w₂</b> (the sleep weight) down to
+          <span class="lb-n">0.00</span> and the wire disappears, because sleep no longer affects
+          anything. Push it below zero into orange and a well-rested student gets punished for it. Then
+          leave the weights alone and move the <b>bias</b>: the student hasn’t changed, but the bar they
+          have to clear has.</p>
+        </div>
+
+        <p>Two things to notice.</p>
+
+        <p>First, there are two kinds of number here, and mixing them up is the most common early
+        confusion. The inputs \(x_1, x_2\) are the <em>data</em>. They change with every student and you
+        don’t choose them. The weights \(w_1, w_2\) and the bias \(b\) are the neuron’s
+        <em>settings</em>. They stay the same for every student, and they’re the only things you can
+        adjust. Learning means adjusting those three numbers, nothing else.</p>
+
+        <p>Second, the work happens in two steps: <strong>add everything up</strong>, then
+        <strong>squash the total into an answer</strong>. Written out, that’s the full definition:</p>
+
+        <p>$$ z \;=\; \underbrace{w_1 x_1 + w_2 x_2 + \dots + w_n x_n}_{\text{each input, scaled by how much it counts}} \;+\; \underbrace{b}_{\text{the bar}} $$</p>
+
+        <p>$$ y \;=\; f(z) $$</p>
+
+        <p>or in the form you’ll see in textbooks:</p>
+
         <p>$$ y = f\!\left(\sum_{i=1}^{n} w_i x_i + b\right) $$</p>
-        <p>The weights \(w_i\) say how much each input matters, and the bias \(b\) shifts the threshold. Learning a neuron just means finding good values for \(w\) and \(b\).</p>
 
-        <h2>Why we need a non-linearity</h2>
-        <p>If \(f\) were just the identity, stacking neurons would collapse into a single linear function — no matter how deep. A non-linear activation (ReLU, sigmoid, tanh) lets a network bend and fold space, so it can represent curves, not just straight lines.</p>
+        <p>The \(\sum\) just means “add them all up”, the same as the figure. \(f\) is the squashing
+        step, which gets its own section shortly. If you can read that formula and picture the sliders you
+        were dragging, you’ve got the neuron. Everything after this follows from it.</p>
 
-        <h2>Build one in code</h2>
-        <p>A single neuron with a ReLU activation, in a few lines:</p>
+        <!-- ===================================================== -->
+        <div class="lb-step">The picture</div>
+        <h2>Those three numbers draw a line</h2>
+
+        <p>This is the part that made it click for me.</p>
+
+        <p>The neuron says <em>pass</em> when \(w_1 x_1 + w_2 x_2 + b > 0\), and <em>fail</em> when it’s negative. Right on the fence, where it can’t decide, \(w_1 x_1 + w_2 x_2 + b = 0\). If you ever
+        met \(y = mx + c\) at school, that’s the same thing written differently. It’s <strong>the equation of a straight line</strong>.</p>
+
+        <div class="lb-idea">
+          <div class="lab">The one idea to take away</div>
+          <p>A neuron draws a straight line through your data. It says <em>yes</em> on one side of it and
+          <em>no</em> on the other.</p>
+          <p>The <strong>weights</strong> control the <strong>angle</strong> of the line. The
+          <strong>bias</strong> slides it <strong>back and forth</strong>. That’s all the geometry there
+          is.</p>
+        </div>
+
+        <p>So let’s plot the students. Each mark is one of 46 students, with hours studied along the
+        bottom and hours slept up the side. Green circles passed, orange triangles failed. The black line
+        is the neuron’s decision boundary, and the shading shows which answer it gives where.</p>
+
+        <div class="lb" id="w-line">
+          <div class="lb-h">One neuron, one line <span class="lb-tag">drag inside the plot</span></div>
+          <p class="lb-sub">Move the sliders to swing and slide the line, or just drag anywhere in the plot to
+          push the line under your finger. Every marker with a dashed ring around it’s one the neuron is
+          currently getting wrong.</p>
+          <div class="lb-key">
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.4" style="fill:var(--lb-c1)"></circle></svg> passed</span>
+            <span><svg viewBox="-7 -7 14 14"><path d="M0,-6.2L5.9,4.6L-5.9,4.6Z" style="fill:var(--lb-c3)"></path></svg> failed</span>
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.6" fill="none" style="stroke:var(--ink);opacity:.6" stroke-width="1.6" stroke-dasharray="3 3"></circle></svg> neuron got it wrong</span>
+          </div>
+          <div class="lb-scroll"><svg class="lb-stage plot" viewBox="0 0 780 410" role="img"
+               aria-label="Scatter plot of students by hours studied and hours slept, with an adjustable straight decision boundary."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-ctrls"></div>
+          <div class="lb-btns"></div>
+          <p class="lb-hint"><b>Try this.</b> Get above <span class="lb-n">95%</span> by hand first. It’s fiddly, and that’s the point. Then press <b>Train it for me</b> and watch the same three sliders
+          move on their own. Nothing clever is going on. It nudges \(w_1\), \(w_2\) and \(b\) a tiny
+          bit at a time, always in the direction that makes the loss number smaller.</p>
+        </div>
+
+        <p>That button is worth a closer look, because it’s all that machine learning really is.</p>
+
+        <p>The <strong>loss</strong> is one number that says how badly the neuron is doing right now. Low
+        is good, and zero is perfect. Training keeps asking the same narrow question: <em>if I made
+        \(w_1\) a bit bigger, would the loss go up or down?</em> Then it steps the other way. Same for
+        \(w_2\), same for \(b\). Do that a few hundred times and the line finds its own place.</p>
+
+        <p>Nobody told it where the line should go. All it ever knew was whether it was getting warmer or
+        colder. We’ll pull that apart properly in a later chapter. For now the point is that
+        <strong>learning is just small repeated adjustments to the weights and the bias</strong>.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">The squash</div>
+        <h2>Why the activation function matters</h2>
+
+        <p>We skipped over \(f\), the second step. It’s time to look at it, because the choice matters
+        more than it seems.</p>
+
+        <p>After the adding up, the neuron is holding a raw number \(z\). It could be
+        <span class="lb-n">0.3</span>, or <span class="lb-n">−47</span>. That’s awkward, since we wanted
+        a yes or a no, and “negative forty-seven” is neither. So we push \(z\) through a function that
+        turns it into something we can use.</p>
+
+        <p>The obvious choice is a <strong>step</strong>: positive becomes 1, negative becomes 0. That’s exactly the fence we described, and it’s what the first artificial neuron used back in 1943. It
+        also turns out to be a bad idea, and you can see why from its shape.</p>
+
+        <div class="lb" id="w-act">
+          <div class="lb-h">Four ways to squash a number <span class="lb-tag">drag the marker</span></div>
+          <p class="lb-sub">The horizontal axis is <b>z</b>, the raw total coming out of the neuron’s sum.
+          The vertical axis is what comes out the other side. Drag the marker along the bottom to feed
+          different values in.</p>
+          <div class="lb-scroll"><svg class="lb-stage plot" viewBox="0 0 780 310" role="img"
+               aria-label="Plot of an activation function with a draggable input marker showing the corresponding output."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-btns"></div>
+          <div class="lb-note"></div>
+          <p class="lb-hint"><b>Try this.</b> Switch to <b>Step</b> and drag the marker slowly across
+          <span class="lb-n">z = 0</span>. The output does nothing, nothing, nothing, then jumps. Now
+          switch to <b>Sigmoid</b> and try again: every position of the marker gives a different answer.
+          That slope is what separates a rule you can train from one you can’t.</p>
+        </div>
+
+        <p>The problem with the step is short. <strong>If the output doesn’t move when you nudge a
+        weight, training has nothing to steer by.</strong> Training only ever asks “warmer or colder?”.
+        With a step function the answer is “exactly the same”, right up until it flips. There’s no
+        signal left.</p>
+
+        <p>The sigmoid fixes that by rounding the corner off. A small nudge to a weight now makes a small
+        change to the output, so there’s always a direction to move in. Its output also sits between 0
+        and 1, so you can read it as confidence. <span class="lb-n">0.92</span> means fairly sure they
+        passed. <span class="lb-n">0.51</span> means no idea. That’s what the <b>How sure</b> toggle
+        showed on the previous figure: the same line, with the certainty fading out as you get close to
+        it.</p>
+
+        <p>Inside big networks today the usual choice is <strong>ReLU</strong>, which is about as simple
+        as it gets. Negatives become zero, and positives pass through unchanged. It’s one comparison, and
+        it never flattens out on the positive side, which is what let networks get deep without the
+        training signal dying out. Sigmoid still turns up at the end of a network, where you want a
+        probability.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">The limit</div>
+        <h2>Where one neuron gives up</h2>
+
+        <p>One neuron, one straight line. That’s a real limit, and it’s easier to feel than to argue
+        about.</p>
+
+        <p>Same students, same two measurements, but the truth underneath is different this time. In this
+        group the ones who passed studied a <em>sensible</em> amount. Barely studying fails, which you’d expect. Studying obsessively also fails, because of burnout, no sleep, and panic in the exam
+        hall. Passing sits in a band in the middle.</p>
+
+        <p>Your job is to separate green from orange with one line. Have a real go before you read on.</p>
+
+        <div class="lb" id="w-band">
+          <div class="lb-h">Some questions aren’t line-shaped <span class="lb-tag">try to beat it</span></div>
+          <p class="lb-sub">Passing needs a middling amount of studying. Too little fails, and so does too
+          much. Start in <b>One neuron</b> and see how far you can get. Drag the crosshair anywhere to probe
+          a student; the little network underneath shows what each neuron does with them.</p>
+          <div class="lb-key">
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.4" style="fill:var(--lb-c1)"></circle></svg> passed</span>
+            <span><svg viewBox="-7 -7 14 14"><path d="M0,-6.2L5.9,4.6L-5.9,4.6Z" style="fill:var(--lb-c3)"></path></svg> failed</span>
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.6" fill="none" style="stroke:var(--ink);opacity:.6" stroke-width="1.6" stroke-dasharray="3 3"></circle></svg> got it wrong</span>
+          </div>
+          <div class="lb-scroll"><svg class="lb-stage plot" viewBox="0 0 780 410" role="img"
+               aria-label="Scatter plot where the passing students form a vertical band, with adjustable decision boundaries."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-ctrls ctrls-one"></div>
+          <div class="lb-ctrls ctrls-two" hidden></div>
+          <div class="lb-btns"></div>
+          <div class="lb-scroll"><svg class="lb-stage net flat" viewBox="0 0 780 190" role="img"
+               aria-label="Network diagram showing the two inputs feeding the neurons and the combined output for the probed student."></svg></div>
+          <p class="lb-hint"><b>Try this.</b> Wear yourself out on <b>One neuron</b> first. No setting of
+          those three sliders gets past <span class="lb-n">77.1%</span>, and you can confirm that by brute
+          force, since there are only so many lines to try. Then switch to <b>Two neurons</b>. Neuron A
+          draws the left edge of the band, neuron B draws the right, and the output only fires when both of
+          them do. Now it’s <span class="lb-n">100%</span>.</p>
+        </div>
+
+        <p>Look at what solved it. Neuron A learned a partial opinion that’s useless on its own:
+        <em>“they studied at least a bit.”</em> Neuron B learned another one: <em>“they didn’t overdo
+        it.”</em> Neither is a rule for passing. But something that fires only when <em>both</em> of them
+        fire is exactly the band we wanted.</p>
+
+        <p>That’s the whole trick of deep learning, and you’ve just watched it at the smallest possible
+        scale. You can’t make one neuron smarter than a straight line. What you can do is
+        <strong>stack neurons in layers</strong>, let each one form a rough partial opinion, and let the
+        next layer combine those opinions into something no single line could say.</p>
+
+        <div class="lb-idea">
+          <div class="lab">Why “non-linear” matters</div>
+          <p>There’s a catch, and it’s where the activation function earns its place. If \(f\) were
+          just \(f(z) = z\), with no squashing at all, then a neuron feeding another neuron would be a
+          weighted sum of weighted sums. That’s still a weighted sum. A hundred layers would collapse
+          back into one line, and the figure above would still be stuck at 77%.</p>
+          <p>The bend in \(f\) is what stops the layers collapsing. <strong>Weights and bias make one
+          neuron flexible. The non-linearity is what makes a stack of them powerful.</strong></p>
+        </div>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">In code</div>
+        <h2>Ten lines, no libraries</h2>
+
+        <p>None of this needs a framework. Here’s the neuron from the first figure, written out
+        plainly:</p>
+
         <pre><code class="language-python">import numpy as np
 
 def neuron(x, w, b):
-    z = np.dot(w, x) + b      # weighted sum + bias
-    return max(0.0, z)        # ReLU activation
+    z = np.dot(w, x) + b            # step 1: add it all up
+    return 1 / (1 + np.exp(-z))     # step 2: squash it to 0-1 (sigmoid)
 
-x = np.array([0.5, -1.2, 3.0])
-w = np.array([0.8,  0.1, -0.5])
-b = 0.2
+x = np.array([6.0, 7.0])            # studied 6 h, slept 7 h   &lt;- the data
+w = np.array([1.0, 0.6])            # studying counts more     &lt;- the settings
+b = -9.0                            # the bar to clear         &lt;- the settings
 
-print(neuron(x, w, b))        # -> 0.0 (ReLU clips the negative sum)
+print(neuron(x, w, b))              # 0.5498...  -&gt; just about passes
 </code></pre>
 
-        <h2>Takeaway</h2>
-        <p>Weights and bias make the neuron flexible; the non-linearity makes a <em>stack</em> of them powerful. Next chapter: connecting neurons into layers.</p>
+        <p>And the two-neuron network that cracked the band. A <em>layer</em> is just the weight vectors
+        stacked into a matrix, so a single <span class="lb-n">@</span> runs every neuron at once:</p>
+
+        <pre><code class="language-python">W = np.array([[ 1.0, 0.0],          # neuron A: "studied enough?"
+              [-1.0, 0.0]])         # neuron B: "not too much?"
+b = np.array([-2.6, 7.4])
+
+def layer(x):
+    return (W @ x + b &gt; 0).astype(float)   # both neurons at once
+
+def network(x):
+    h = layer(x)                    # -&gt; [A fires?, B fires?]
+    return float(h[0] and h[1])     # output fires only if both do
+
+print(network(np.array([5.0, 6.2])))   # 1.0  -&gt; pass
+print(network(np.array([9.0, 6.2])))   # 0.0  -&gt; studied too much
+</code></pre>
+
+        <p>That <span class="lb-n">W @ x + b</span> is the line every deep learning library is running
+        underneath, a few hundred times over, on much bigger matrices. There’s no extra ingredient hidden
+        inside PyTorch.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">Recap</div>
+        <h2>What you now know</h2>
+
+        <ul>
+          <li>A neuron <strong>multiplies each input by a weight, adds a bias, and squashes the total</strong>.
+              Two steps, and five numbers in the first figure.</li>
+          <li><strong>Weights</strong> say how much each input counts, and negative weights count against.
+              The <strong>bias</strong> sets how hard the neuron is to convince.</li>
+          <li>On a graph, one neuron is <strong>a straight line</strong>. Weights tilt it, the bias slides it.</li>
+          <li><strong>Learning</strong> is just nudging those weights and that bias over and over, in
+              whichever direction makes the loss smaller.</li>
+          <li>The <strong>activation function</strong> has to bend. Without a bend there’s nothing to learn
+              from, and layers collapse into a single line.</li>
+          <li>One neuron can never be more than a line, so we <strong>use several and combine them</strong>.
+              That’s a neural network.</li>
+        </ul>
+
+        <p>In Chapter 2 we stop placing those two neurons by hand and let a layer find its own partial
+        opinions. That’s where backpropagation comes in.</p>
       </div>
     </article>
 
@@ -120,5 +434,6 @@ print(neuron(x, w, b))        # -> 0.0 (ReLU clips the negative sum)
       prog.style.width=(h>0?(window.scrollY/h*100):0)+'%';}
     s();window.addEventListener('scroll',s,{passive:true});})();
 </script>
+<script src="ch1.js?v=1"></script>
 </body>
 </html>
