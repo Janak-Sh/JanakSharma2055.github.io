@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Machines Learn by Bending Space · Deep Learning</title>
+  <meta name="description" content="Deep Learning, Chapter 2. A neural network doesn't learn a complicated boundary. It bends the space until a straight line will do. Eight figures you drive yourself, ending with loss, gradient descent and backpropagation.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <script>(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <script>(function(){if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});}})();</script>
+  <link rel="stylesheet" href="/css/styles.css?v=8">
+  <link rel="stylesheet" href="lab.css?v=2">
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<aside class="sidebar">
+  <div class="brand">
+    <a href="/"><img class="avatar" src="/assets/images/avatar.JPG" alt="Janak Sharma" width="110" height="110"></a>
+    <div class="who">Janak Sharma</div>
+    <div class="tagline">Software Engineer · AI &amp; NLP</div>
+  </div>
+  <nav class="snav">
+      <a href="/#about">About</a>
+      <a href="/#experience">Experience</a>
+      <a href="/#education">Education</a>
+      <a href="/#publications">Publications</a>
+      <a href="/#projects">Projects</a>
+      <a href="/blog.html">Writing</a>
+      <a href="/cv.html">CV</a>
+    </nav>
+  <div class="sidebar-foot">
+    <button class="toggle" aria-label="Toggle color theme" title="Toggle theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></svg></button>
+    <a href="https://github.com/Janak-Sh" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.41-1.27.74-1.56-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.28 5.69.42.36.8 1.08.8 2.18v3.23c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+    <a href="https://www.linkedin.com/in/janaksharma" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.64h.05c.53-1 1.83-2.06 3.76-2.06C20.6 8.58 22 10.2 22 13.6V21h-4v-6.5c0-1.55-.03-3.55-2.16-3.55-2.16 0-2.49 1.69-2.49 3.44V21H9V9Z"/></svg></a>
+    <a href="mailto:janak.sharma2075@gmail.com" aria-label="Email" title="Email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 6l9 6.5L21 6"/></svg></a>
+  </div>
+</aside>
+
+<div class="content">
+  <div style="max-width:var(--readw);margin:0 auto;padding:44px clamp(22px,4vw,52px) 90px">
+    <a class="more" href="/tutorials/deep-learning/" style="margin:0 0 20px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Deep Learning</a>
+    <article>
+      <div class="eyebrow">
+        <span class="cat">Deep Learning · Chapter 2</span>
+        <span class="meta">20 min read · 8 things to play with</span>
+      </div>
+      <h1 class="post">How Machines Learn by Bending Space</h1>
+      <div class="post-rule"></div>
+
+      <div class="post-body">
+        <p><a href="chapter-1-what-is-a-neuron.html">Chapter 1</a> ended at a wall. One neuron draws one
+        straight line, and plenty of questions aren’t line-shaped. We got past it by cheating: I placed
+        two neurons by hand, one for each edge of a band.</p>
+
+        <p>This chapter answers the two questions that leaves. What is a network actually doing when it
+        solves a problem no line can solve? And how does it work that out on its own?</p>
+
+        <p>The short version of the first answer: <strong>it bends the space the data lives in, until a
+        straight line is enough</strong>. Eight figures below, all of them interactive. Drag things.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">The setup</div>
+        <h2>Sixty animals, two numbers each</h2>
+
+        <p>Cats and dogs. For every animal you get two measurements, how <em>big</em> it is and how
+        <em>loud</em> it is, both scored 0 to 10. You want a rule that reads those two numbers and says
+        cat or dog.</p>
+
+        <p>The pattern underneath is simple. Cats are all fairly middling. Dogs are the extremes: a
+        chihuahua and a mastiff are nothing alike, and dogs run from silent to relentless. So the cats
+        sit in a clump and the dogs surround them.</p>
+
+        <p>I made this data up and shaped it deliberately. It is about the smallest problem there is that
+        a straight line genuinely cannot do.</p>
+
+        <div class="lb" id="w-data">
+          <div class="lb-h">The data, and one line trying to cope <span class="lb-tag">drag inside the plot</span></div>
+          <p class="lb-sub">Switch between the two views on the right. In the plot, move the sliders or drag
+          anywhere inside to shove the line around. Anything with a dashed ring is being got wrong.</p>
+          <div class="lb-key">
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.4" style="fill:var(--lb-c1)"></circle></svg> cat</span>
+            <span><svg viewBox="-7 -7 14 14"><path d="M0,-6.2L5.9,4.6L-5.9,4.6Z" style="fill:var(--lb-c3)"></path></svg> dog</span>
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.6" fill="none" style="stroke:var(--ink);opacity:.6" stroke-width="1.6" stroke-dasharray="3 3"></circle></svg> got it wrong</span>
+          </div>
+          <div class="lb-scroll"><svg class="lb-stage plot" viewBox="0 0 780 410" role="img"
+               aria-label="Scatter plot of sixty animals by size and loudness. Cats form a cluster in the middle, dogs surround them in a ring, and an adjustable straight line tries and fails to separate them."></svg></div>
+          <div class="lb-tbl" hidden></div>
+          <div class="lb-pills"></div>
+          <div class="lb-ctrls"></div>
+          <div class="lb-btns"></div>
+          <p class="lb-hint"><b>Try this.</b> Look at <b>As numbers</b> first and try to spot the pattern.
+          You can’t, and nobody can. Then switch to <b>As points</b> and it is obvious in a second. Now try
+          to beat <span class="lb-n">68.3%</span> with the line. You can’t do that either, and this time it
+          isn’t your eyes.</p>
+        </div>
+
+        <p>That first switch is the important one. The table and the plot hold exactly the same
+        information. One is unreadable and the other gives it away instantly.</p>
+
+        <p>Two numbers per animal means two axes, so each animal is a point, and sixty rows become a cloud
+        with a shape. That habit is the most useful one in the subject. <strong>Data is points in a
+        space</strong>, and everything from here is geometry. It scales, too. An animal with thirty
+        measurements is a single point in thirty dimensions. You can’t picture that, but the reasoning
+        still works.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">The wall</div>
+        <h2>The line has nowhere to go</h2>
+
+        <p>Press <b>Show me the best line</b> and you get <span class="lb-n">68.3%</span>. That isn’t an
+        estimate. I checked every angle and every offset, and the best a line manages is 41 animals out of
+        60. Guessing “dog” every single time already gets <span class="lb-n">53.3%</span>, so the line has
+        bought us almost nothing.</p>
+
+        <p>The reason is easy to see once you look. A line splits the plane in two, and both halves are
+        infinite. The cats are a small island. Any infinite half big enough to hold the island also
+        swallows a large arc of the ring around it.</p>
+
+        <p>You could reach for a circle instead. But then you supplied the answer: you looked, saw a ring,
+        and picked the matching formula. The next dataset is two crescents, and the one after is a spiral.
+        We want a method that works out its own shape.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">The idea</div>
+        <h2>Don’t bend the line. Bend the paper.</h2>
+
+        <p>Imagine the sixty animals printed on a sheet of rubber. You get one tool, a straight cut right
+        across the sheet. Flat on the table, you’re stuck.</p>
+
+        <p>But nobody said you have to cut it flat. Stretch the sheet first. Squash it. Fold it over on
+        itself. Get the cats bunched into one corner, and <em>then</em> make your single straight cut. Now
+        let the rubber spring back. The cut comes back with it, as a closed curve wrapped around the
+        cats.</p>
+
+        <p>You never drew a curve. You drew a straight line in a bent space.</p>
+
+        <div class="lb-idea">
+          <div class="lab">The one idea to take away</div>
+          <p>A neural network does not learn a complicated boundary. It learns a <strong>change of
+          space</strong> in which a simple boundary is enough.</p>
+          <p>The layers bend. The last neuron cuts straight.</p>
+        </div>
+
+        <p>That is meant literally. In a classifier the final layer is one neuron doing exactly what
+        Chapter 1 described: weights, a bias, one straight boundary. Everything in front of it exists to
+        deliver the data somewhere that boundary will work.</p>
+
+        <p>So: what bending can a layer do, and how does it choose?</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">One layer</div>
+        <h2>What one layer does to a space</h2>
+
+        <p>Two neurons side by side, both reading the same two inputs, is all a <em>layer</em> is. Write
+        them one under the other and the notation folds into a matrix:</p>
+
+        <p>$$ \begin{aligned} z_1 &amp;= w_{11}x_1 + w_{12}x_2 + b_1\\ z_2 &amp;= w_{21}x_1 + w_{22}x_2 + b_2 \end{aligned} \;\;\Longleftrightarrow\;\; \mathbf{z} = W\mathbf{x} + \mathbf{b} $$</p>
+
+        <p>Nothing new happened. Row 1 of \(W\) is the first neuron’s weights, row 2 is the second’s. The
+        matrix is bookkeeping.</p>
+
+        <p>What is new is the question we ask. Chapter 1 asked what a neuron says about an animal. Now ask
+        <strong>where the animal ends up</strong>. The layer takes a point at \((x_1, x_2)\) and hands back
+        two numbers, which is another position in another space. A layer is a map from space to space, and
+        it moves every point at once, including the empty parts where there is no data.</p>
+
+        <p>That is why the figure draws a grid. The dots show what happens to your animals. The grid shows
+        what happens to the space between them.</p>
+
+        <div class="lb" id="w-warp">
+          <div class="lb-h">A layer, seen as a change of space <span class="lb-tag">drag the sliders</span></div>
+          <p class="lb-sub">Left: the space you started with, with a grid drawn on it. Right: where every one
+          of those grid lines lands after <span class="lb-n">h = f(Wx + b)</span>. Two animals are ringed so
+          you can follow them across.</p>
+          <div class="lb-scroll"><svg class="lb-stage flat" viewBox="0 0 780 380" role="img"
+               aria-label="Two panels side by side. The left shows the input space as a grid with the animal data on it; the right shows where that grid and those animals land after one layer transforms them."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-ctrls"></div>
+          <div class="lb-btns"></div>
+          <p class="lb-hint"><b>Try this.</b> Stay on <b>No bend</b> and drag every slider in turn. The grid
+          rotates, stretches, squashes, shears and slides. But look closely: <em>every line is still
+          straight, and lines that were parallel are still parallel</em>. That is what the word “linear”
+          means, and it is exactly the limitation. Now press <b>Tanh</b> and drag again. The grid buckles.</p>
+        </div>
+
+        <p>The four numbers in \(W\) decide where the two directions go. Big numbers stretch, a negative
+        one flips, two similar rows squash everything onto a line. The biases only slide the result
+        sideways.</p>
+
+        <p>On <b>No bend</b>, that is the complete list of what a layer can do: rotate, scale, shear, flip,
+        slide. A lot of freedom, and nowhere near enough.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">The catch</div>
+        <h2>Two layers with no bend are one layer</h2>
+
+        <p>The obvious next move is to stack. If one layer reshapes the space, two should reshape it twice
+        as much. They don’t.</p>
+
+        <p>$$ W_2\big(W_1\mathbf{x} + \mathbf{b}_1\big) + \mathbf{b}_2 \;=\; \underbrace{\big(W_2W_1\big)}_{\text{one matrix}}\mathbf{x} \;+\; \underbrace{\big(W_2\mathbf{b}_1 + \mathbf{b}_2\big)}_{\text{one bias}} $$</p>
+
+        <p>Multiply out the brackets and the two layers have quietly become one. A single matrix and a
+        single bias do the same job. You paid for a second layer and got nothing.</p>
+
+        <p>Put plainly: a rotate-and-stretch followed by another rotate-and-stretch is still a
+        rotate-and-stretch. Repeat it a hundred times and the rubber sheet never creases.</p>
+
+        <p>Easier to watch than to argue about. Press the button and follow the same sixty animals all the
+        way down through both layers.</p>
+
+        <div class="lb" id="w-stack">
+          <div class="lb-h">Run the data down through two layers <span class="lb-tag">press run</span></div>
+          <p class="lb-sub">One space, not three. The animals and the grid move together as each layer
+          reshapes them. Drag the slider to scrub back and forth, or press run to play it through.</p>
+          <div class="lb-scroll"><svg class="lb-stage flat" viewBox="0 0 620 440" role="img"
+               aria-label="A single panel showing the animal data and a grid drawn over the space, animating as it passes through layer one and then layer two, with a stack diagram at the left marking which layer the data is in."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-ctrls"></div>
+          <div class="lb-btns"></div>
+          <div class="lb-note"></div>
+          <p class="lb-hint"><b>Try this.</b> Run it on <b>No bend</b> and keep your eye on the grid. It
+          turns and it stretches, but every cell stays identical to its neighbours, and at the end the pill
+          tells you the one matrix that could have taken the data there in a single step. Now switch to
+          <b>a bend</b> and run it again. Layer 2 is working on a space that is already curved, and the
+          result is something no matrix can copy.</p>
+        </div>
+
+        <p>Chapter 1 said in one line that layers collapse without a bend. Now you have watched it happen.
+        The activation function is not a finishing touch on a neuron’s output. It is the only reason depth
+        exists.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">The bend</div>
+        <h2>What a bend buys you: a fold</h2>
+
+        <p>So a bend is essential. But what does it actually do? “It makes things non-linear” sounds like
+        an answer and isn’t one.</p>
+
+        <p>To see it properly, drop to one dimension, where nothing can hide. Same shape as before: one
+        measurement per animal, cats in the middle, dogs at both ends.</p>
+
+        <p>On a line, a straight cut is a single threshold. Pick a number, call everything above it a dog.
+        It fails for the same reason as before, because no threshold separates a middle from two ends. The
+        best you can do is <span class="lb-n">72.7%</span>.</p>
+
+        <p>Now give the problem two ReLU neurons. ReLU turns negatives into zero and lets positives
+        through unchanged.</p>
+
+        <ul>
+          <li><b>Neuron A</b> computes \(h_A = \mathrm{ReLU}(\text{size} - a)\): how far above \(a\) you
+              are, and zero if you are below it.</li>
+          <li><b>Neuron B</b> computes \(h_B = \mathrm{ReLU}(b - \text{size})\): how far below \(b\) you
+              are, and zero if you are above it.</li>
+        </ul>
+
+        <p>Each animal arrives with one number and leaves with two, so it lands somewhere on a plane. Watch
+        where.</p>
+
+        <div class="lb" id="w-fold">
+          <div class="lb-h">The fold <span class="lb-tag">drag along the number line</span></div>
+          <p class="lb-sub">Top: the one measurement, with all 22 animals on it. Bottom: where those same
+          animals land after the two neurons. Move the two edges and watch the shape below reorganise itself.</p>
+          <div class="lb-key">
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.4" style="fill:var(--lb-c1)"></circle></svg> cat</span>
+            <span><svg viewBox="-7 -7 14 14"><path d="M0,-6.2L5.9,4.6L-5.9,4.6Z" style="fill:var(--lb-c3)"></path></svg> dog</span>
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.6" fill="none" style="stroke:var(--ink);opacity:.6" stroke-width="1.6" stroke-dasharray="3 3"></circle></svg> got it wrong</span>
+          </div>
+          <div class="lb-scroll"><svg class="lb-stage flat" viewBox="0 0 780 500" role="img"
+               aria-label="A number line of animals above, and below it the two-dimensional space produced by two ReLU neurons, in which the number line has been folded into an L shape."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-ctrls"></div>
+          <div class="lb-btns"></div>
+          <p class="lb-hint"><b>Try this.</b> Press <b>Put the edges right</b> and look at the shape below.
+          The number line has become an <b>L</b>. Every cat is crushed into the corner and the two ends have
+          gone off in different directions, so one straight line separates them at
+          <span class="lb-n">100%</span>. Then switch to <b>No bend</b>. The L snaps back into a straight
+          line and the cats are stuck in the middle of it again.</p>
+        </div>
+
+        <p>That picture is the whole chapter. The number line has been <strong>folded twice</strong>, once
+        at each edge. The middle section, every cat, is crushed onto a single point at the corner, and the
+        two outer sections are lifted away along different axes.</p>
+
+        <p>The crushing is the important half. Below \(a\), neuron A outputs zero for everything, so it has
+        thrown away the difference between one cat and another. For this question that difference never
+        mattered.</p>
+
+        <p>And the two groups of dogs started at opposite ends of the line, about as far apart as they
+        could be. After the fold they are both far from the corner but in different directions, so one cut
+        catches both. Their positions relative to each other changed completely, which no amount of
+        rotating or stretching can do.</p>
+
+        <div class="lb-idea">
+          <div class="lab">Why a bend is different in kind</div>
+          <p>A straight map keeps order and straightness. A point that was between two others stays between
+          them. Whatever you had at the start, you still have, seen from another angle.</p>
+          <p>A <strong>bend</strong> can <strong>fold</strong>. A fold brings far-apart things together and
+          pushes neighbours apart. It throws information away on purpose. That is the one thing a straight
+          map cannot fake, and it is why activation functions exist.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">Stacking</div>
+        <h2>Many folds, then folds of folds</h2>
+
+        <p>Back to two dimensions. A ReLU neuron still folds, just along a line instead of at a point. On
+        one side of that line the space passes through untouched, and on the other it is flattened onto
+        zero. One neuron, one crease.</p>
+
+        <p>Now count creases against what you need. Two creases can carve out a strip between two lines,
+        which is exactly the band Chapter 1 solved by hand. But a strip runs off to infinity at both ends,
+        and to trap the cats you need an enclosure. Two lines can never enclose anything. Three can.</p>
+
+        <p>That is why the last figure in this chapter fails with two neurons and works with three, and
+        why the boundary comes out as a polygon rather than a smooth circle. It can only change direction
+        where it crosses a crease.</p>
+
+        <p>More neurons in a layer means more creases. More <em>layers</em> means folding a space that has
+        already been folded, so one crease in layer 2 can show up as several separate pieces back in the
+        original space. That compounding is why deep networks do more than wide shallow ones with the same
+        number of weights.</p>
+
+        <p>This is also what people mean by “learning features”. Each layer hands the next one a new space,
+        and the stack keeps moving the data until one straight line can finish the job. In an image network
+        the early layers end up organised by edges, the middle ones by textures and parts, the last by
+        whole objects. Nobody designed that. It falls out of folding in whatever direction lowers the
+        score.</p>
+
+        <p>Which brings us to the second half of the chapter. So far, I have set every number by hand.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">Learning</div>
+        <h2>So what is “learning”?</h2>
+
+        <p>Be concrete about what there is to learn. The network we will build for the ring has two inputs,
+        four hidden neurons and one output. Count its knobs:</p>
+
+        <ul>
+          <li>each hidden neuron has 2 weights and 1 bias, so \(4 \times 3 = 12\)</li>
+          <li>the output neuron has 4 weights and 1 bias, so \(5\)</li>
+        </ul>
+
+        <p>Seventeen numbers, and that is the entire network. It has no memory, no rules, and no idea what
+        an animal is. <strong>Learning means finding seventeen numbers that make the answer usually
+        right</strong>, and nothing else. The famous models are that same sentence with a bigger number.</p>
+
+        <p>Turning seventeen knobs at random is hopeless, so we need three things:</p>
+
+        <ol>
+          <li>a <strong>score</strong> for how badly we are doing, as one number;</li>
+          <li>a way to know, for each knob, <strong>which way to turn it</strong>;</li>
+          <li>a rule for <strong>how far to turn</strong> before checking again.</li>
+        </ol>
+
+        <p>Those are loss, backpropagation and gradient descent. Everything called “training” is those
+        three in a loop.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">The score</div>
+        <h2>Loss: one number for how wrong you are</h2>
+
+        <p>The obvious score is accuracy, and it is the wrong one, for the same reason the step function
+        was the wrong activation in Chapter 1. Nudge a weight and accuracy usually does not move at all. It
+        sits still, sits still, then jumps when some animal crosses the boundary. A score that mostly
+        ignores you cannot tell you which way to go.</p>
+
+        <p>So we score the network’s <em>confidence</em> instead, which does move whenever the weights
+        move. The output neuron ends in a sigmoid, so it gives a number between 0 and 1: its probability
+        that this animal is a cat. If the truth is <em>cat</em>, the penalty is</p>
+
+        <p>$$ \text{penalty} = -\log(\hat{y}) $$</p>
+
+        <p>Read it as a table, not a formula. Say <span class="lb-n">0.99</span> and you pay
+        <span class="lb-n">0.01</span>, so there is nothing to fix. Say <span class="lb-n">0.5</span> and
+        you pay <span class="lb-n">0.69</span>, because shrugging costs something. Say
+        <span class="lb-n">0.01</span> and you pay <span class="lb-n">4.6</span>. As the answer heads for
+        zero the penalty runs off to infinity.</p>
+
+        <div class="lb" id="w-cost">
+          <div class="lb-h">The price of being wrong <span class="lb-tag">drag the marker</span></div>
+          <p class="lb-sub">Drag left and right to change what the network said. The solid curve is the
+          penalty it pays; the dashed grey curve is plain squared error, for comparison.</p>
+          <div class="lb-scroll"><svg class="lb-stage plot" viewBox="0 0 780 290" role="img"
+               aria-label="The cross-entropy penalty curve against the network's predicted probability, with a draggable marker showing the penalty at that prediction."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-btns"></div>
+          <div class="lb-note"></div>
+          <p class="lb-hint"><b>Try this.</b> Drag the marker to the far left with the truth set to
+          <b>cat</b>. The penalty goes vertical. Compare it with the dashed line: squared error tops out at
+          a mild, finite number however badly you blunder, so it shrugs where this one screams. That is why
+          classifiers use logs.</p>
+        </div>
+
+        <p>The truth is either 0 or 1, and rather than write an if-statement we fold both cases into one
+        line by multiplying each by something that is zero when it does not apply:</p>
+
+        <p>$$ L \;=\; -\Big[\, \underbrace{t\log\hat{y}}_{\text{alive only when } t=1} \;+\; \underbrace{(1-t)\log(1-\hat{y})}_{\text{alive only when } t=0} \Big] $$</p>
+
+        <p>With \(t = 1\) the second term vanishes, and with \(t = 0\) the first does. It is an
+        if-statement in arithmetic clothing, and it is called <strong>cross-entropy</strong>. Average it
+        over all sixty animals and you have one number for the health of the whole network. That number is
+        what we push downhill.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">Downhill</div>
+        <h2>Gradient descent: always step downhill</h2>
+
+        <p>Picture the loss as a landscape. Every possible setting of the knobs is a position, and the
+        height there is the loss. Training is walking downhill.</p>
+
+        <p>Seventeen knobs makes a seventeen-dimensional landscape, which nobody can draw. So here is the
+        smallest honest version: one measurement (an animal’s weight in kilos), one weight, one bias. Two
+        knobs is exactly as many as a picture will hold.</p>
+
+        <div class="lb" id="w-descent">
+          <div class="lb-h">A real loss surface, and a walk down it <span class="lb-tag">drag to reposition</span></div>
+          <p class="lb-sub">Darker green is lower loss. Drag anywhere on the surface to start somewhere new,
+          set a step size, and roll. The right-hand panels show what those two numbers mean for the actual
+          animals, and how the loss falls step by step.</p>
+          <div class="lb-scroll"><svg class="lb-stage flat" viewBox="0 0 780 395" role="img"
+               aria-label="A contour map of the loss over one weight and one bias, with a path rolling downhill, beside a plot of the resulting sigmoid curve through the data and a trace of the loss over steps."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-ctrls"></div>
+          <div class="lb-btns"></div>
+          <p class="lb-hint"><b>Try this.</b> Set the step size to <span class="lb-n">0.4</span> and roll.
+          It crawls, and sixty steps are not enough. Set it to <span class="lb-n">4</span> and it drops
+          straight into the pit. Now set it to <span class="lb-n">25</span> and watch the loss trace
+          <em>spike upwards</em> on the first step. The step was so big it leapt clean over the valley to
+          somewhere worse than where it started.</p>
+        </div>
+
+        <p>The orange arrow is the only thing the algorithm knows. It is built from two numbers, the
+        <strong>slope of the loss</strong> in each direction, written \(\partial L/\partial w\) and
+        \(\partial L/\partial b\). Ignore the notation and read it as a question:</p>
+
+        <p class="lb-try" style="font-style:italic">If I nudged \(w\) up by a hair, would the loss go up or
+        down, and how sharply?</p>
+
+        <p>That is all a derivative is here. A positive slope means increasing \(w\) makes things worse, so
+        go the other way. Which is the whole update rule:</p>
+
+        <p>$$ w \;\leftarrow\; w \;-\; \eta\,\frac{\partial L}{\partial w} $$</p>
+
+        <p>The minus sign is “downhill”. The \(\eta\) is the <strong>learning rate</strong>, meaning how
+        big a stride to take, and the figure shows why it matters. Too small and you will be there all
+        week. Too big and you bound over the valley and land higher than you started.</p>
+
+        <p>Two caveats. Real landscapes are bumpy and have millions of dimensions, so there is no
+        guarantee of finding the lowest point, and in practice a good-enough valley is fine. And real
+        training measures the slope on a small random batch rather than every example, which is far
+        cheaper and gives a noisy version of the same arrow. That is <em>stochastic</em> gradient
+        descent.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">Blame</div>
+        <h2>Backpropagation: who is to blame?</h2>
+
+        <p>We have a score, and we know a slope is what we need. One problem is left, and it held the field
+        up for years.</p>
+
+        <p>The loss is computed from \(\hat{y}\), the final answer, so the slope for the <em>output</em>
+        neuron’s weights is easy enough. But what about \(w_{11}\), buried in the first layer? It never
+        touches the loss. It affects a hidden neuron, which affects the output, which affects the answer,
+        which affects the loss. How can it know which way to move?</p>
+
+        <h3>First, in words</h3>
+
+        <p>Think of a kitchen. A dish goes out and comes back too salty. The head chef knows exactly how
+        wrong it was, which is the loss. She did not make it herself, though. She combined two sauces from
+        two cooks, so she splits the blame by how much of each sauce went in. The sauce that made up most
+        of the dish takes most of the blame; the one that contributed a spoonful takes almost none.</p>
+
+        <p>Each cook now has a number of their own: how wrong their sauce was, and in which direction. And
+        each of them passes blame back to their own ingredients the same way.</p>
+
+        <p>That is backpropagation, and the analogy is unusually tight. “Proportion of the dish” is
+        literally the weight on the wire. Blame flows backwards along the same wires the data came forwards
+        along, splitting at every junction by those same weights. A neuron deep in a network never needs to
+        know what the loss is, or what the network is for. It only needs the number handed back to it.</p>
+
+        <h3>Then, in symbols</h3>
+
+        <p>The chain rule makes that exact, and its intuition is arithmetic you already trust. If \(a\)
+        moves \(b\) twice as fast, and \(b\) moves \(c\) three times as fast, then \(a\) moves \(c\) six
+        times as fast. Sensitivities multiply along a path:</p>
+
+        <p>$$ \begin{aligned} \frac{\partial L}{\partial w_{11}} \;&amp;=\; \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial o} \cdot \frac{\partial o}{\partial h_1} \cdot \frac{\partial h_1}{\partial z_1} \cdot \frac{\partial z_1}{\partial w_{11}} \\[6pt] &amp;=\; \underbrace{(\hat{y} - t)}_{\text{how wrong}} \;\cdot\; \underbrace{v_1}_{\text{A's say}} \;\cdot\; \underbrace{f'(z_1)}_{\text{A's alertness}} \;\cdot\; \underbrace{x_1}_{\text{A's input}} \end{aligned} $$</p>
+
+        <p>Four factors, and each one is a number you already have:</p>
+
+        <ul>
+          <li>The first two collapse to just \(\hat{y} - t\). Sigmoid and cross-entropy were built for each
+              other and the messy parts cancel. Predicted 0.14 when the answer was 1? Then it is
+              \(-0.86\), and that one number carries both how wrong you were and which way.</li>
+          <li>\(v_1\) is the weight from neuron A to the output. That is the “how much of the dish was your
+              sauce” term.</li>
+          <li>\(f'(z_1)\) is the slope of the activation, \(1 - h_1^2\) for tanh and simply 1 or 0 for
+              ReLU. A neuron sitting in its flat region gets a zero here and no blame at all, which is
+              right. It was not listening.</li>
+          <li>\(x_1\) is what flowed down that wire. A weight can only be blamed for what passed through
+              it.</li>
+        </ul>
+
+        <p>So the whole thing is <span class="lb-n">(ŷ − t) × v₁ × f′(z₁) × x₁</span>, four numbers that
+        were already lying around from the forward pass. That is why we keep them.</p>
+
+        <div class="lb" id="w-backprop">
+          <div class="lb-h">One training step, in four stages <span class="lb-tag">step through it</span></div>
+          <p class="lb-sub">One animal, one small network, real numbers throughout. Walk through the four
+          stages, then press <b>do the update</b> and watch the loss actually fall.</p>
+          <div class="lb-scroll"><svg class="lb-stage flat" viewBox="0 0 780 290" role="img"
+               aria-label="A two-two-one network diagram. In the forward stage values flow left to right along the wires; in the backward stage gradients flow right to left."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-calc"></div>
+          <div class="lb-btns"></div>
+          <div class="lb-note"></div>
+          <p class="lb-hint"><b>Try this.</b> Step to <b>3 Backward</b> and watch the dashes reverse
+          direction. Same wires, opposite way. Every number on the diagram changes meaning, because the
+          wires now carry slopes instead of weights. Then compare the two lines in the strip above. The
+          output weight \(v_1\) needs a chain of two factors; \(w_{11}\), one layer deeper, needs four.</p>
+        </div>
+
+        <p>Two things follow from that.</p>
+
+        <p>The first is why backpropagation is <em>fast</em>. The obvious alternative is to wiggle each
+        weight, re-run the network and see what happened, at one full forward pass per weight. A million
+        weights would mean a million passes per step and nobody would have trained anything. Backprop works
+        out the blame for each <em>neuron</em> once and shares it among all the weights feeding it, so the
+        whole backward sweep costs about one forward pass however many weights there are. That is why deep
+        learning is possible at all.</p>
+
+        <p>The second is what happens when the chains get long. Every layer multiplies in another
+        \(f'(z)\). A sigmoid’s slope is at most <span class="lb-n">0.25</span>, so ten sigmoid layers
+        shrink the blame by <span class="lb-n">0.25</span> ten times over, which is about one part in a
+        million. The early layers get a signal so faint they stop learning. That is the famous
+        <strong>vanishing gradient</strong>, and it is the practical reason ReLU took over: on its positive
+        side the slope is exactly 1, so the chain passes through undamped however deep it goes. Chapter 1
+        said ReLU “let networks get deep”. This is the mechanism.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">All together</div>
+        <h2>Watch it bend the space by itself</h2>
+
+        <p>That is every part. Loss says how bad things are, backprop turns that into a slope for all
+        seventeen knobs, gradient descent nudges them downhill, and the loop runs a few hundred times.</p>
+
+        <p>Nobody places a neuron. Nobody mentions rings, circles or folds. Press the button.</p>
+
+        <div class="lb" id="w-net">
+          <div class="lb-h">Four neurons, learning the ring on their own <span class="lb-tag">press train</span></div>
+          <p class="lb-sub">Shading is what the network currently believes; the black curve is where it is
+          exactly 50/50. Drag the crosshair anywhere to ask the network about that animal, and the bars show
+          what each hidden neuron says about it.</p>
+          <div class="lb-key">
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.4" style="fill:var(--lb-c1)"></circle></svg> cat</span>
+            <span><svg viewBox="-7 -7 14 14"><path d="M0,-6.2L5.9,4.6L-5.9,4.6Z" style="fill:var(--lb-c3)"></path></svg> dog</span>
+            <span><svg viewBox="-7 -7 14 14"><circle r="5.6" fill="none" style="stroke:var(--ink);opacity:.6" stroke-width="1.6" stroke-dasharray="3 3"></circle></svg> got it wrong</span>
+          </div>
+          <div class="lb-scroll"><svg class="lb-stage flat" viewBox="0 0 780 430" role="img"
+               aria-label="The ring dataset with the network's learned decision boundary shaded and drawn, alongside the falling loss curve and bars showing each hidden neuron's activation."></svg></div>
+          <div class="lb-pills"></div>
+          <div class="lb-btns"></div>
+          <div class="lb-btns2"></div>
+          <p class="lb-hint"><b>Try this.</b> Train it, then press <b>show each neuron’s line</b>. There is
+          your fence: four creases, and a boundary that only turns a corner where it crosses one. Then drag
+          the crosshair into the middle of the fence and read the bars. <b>Every neuron says 0.00.</b>
+          Inside, they are all silent, and that silence is the cat detector. Drag outside and they start
+          shouting. Now switch to <b>2 neurons</b> and train: it can make a strip, never an enclosure, and
+          it never will however long you leave it. Try <b>3</b> a few times with new random starts. Then
+          <b>No bend</b>, which gives up and calls everything a dog at
+          <span class="lb-n">53.3%</span>.</p>
+        </div>
+
+        <p>Look at what those four dashed lines are. Each one is a single neuron doing the only thing a
+        neuron can do, which is Chapter 1’s straight line. On its own, none of them is a rule about cats.
+        But the four creases together fence off a region, and the output neuron, also just a straight line,
+        adds them up into the closed curve you can see.</p>
+
+        <p>And that curve is not really curved. In the space the last neuron sees, the four-dimensional
+        space of what neurons A, B, C and D say, the boundary is perfectly flat. What you are looking at is
+        that flat cut, seen through four folds, springing back into the original space.</p>
+
+        <div class="lb-idea">
+          <div class="lab">The whole chapter, in four lines</div>
+          <p>Data is points in a space, and a straight cut through that space is often not enough.</p>
+          <p>Each layer <strong>bends and folds</strong> the space, one crease per neuron. The final neuron
+          makes one straight cut in whatever space it is handed.</p>
+          <p>The loss says how bad the current arrangement is. <strong>Backpropagation</strong> spreads that
+          blame back along the wires, and <strong>gradient descent</strong> nudges every knob downhill.</p>
+          <p>Repeat a few hundred times and the folds arrange themselves so the cut lands in the right
+          place. That is training.</p>
+        </div>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">In code</div>
+        <h2>The whole thing, in about thirty lines</h2>
+
+        <p>All of it, with no framework. This is the network from the last figure:</p>
+
+        <pre><code class="language-python">import numpy as np
+
+def relu(z):    return np.maximum(0, z)
+def sigmoid(z): return 1 / (1 + np.exp(-z))
+
+X = (animals - 5) / 2.5      # (60, 2) size and loudness, centred on zero
+t = labels                   # (60,)   1 = cat, 0 = dog
+
+rng = np.random.default_rng(0)
+W = rng.normal(0, 1, (4, 2))   # 4 hidden neurons, 2 inputs each
+b = np.zeros(4)
+V = rng.normal(0, 1, 4)        # the output neuron's 4 weights
+c = 0.0
+lr = 0.6
+
+for step in range(600):
+    # ---- forward: fold the space, then cut it -------------------
+    Z = X @ W.T + b                    # (60, 4) each neuron's total
+    H = relu(Z)                        # the bend. this is the fold
+    o = H @ V + c                      # (60,)   the straight cut
+    y = sigmoid(o)                     # (60,)   P(cat)
+    loss = -np.mean(t * np.log(y + 1e-9) + (1 - t) * np.log(1 - y + 1e-9))
+
+    # ---- backward: hand the blame back down the wires -----------
+    do = (y - t) / len(X)              # dL/do, the two derivatives that cancelled
+    gV = H.T @ do                      # how much each hidden neuron mattered
+    gc = do.sum()
+    dZ = np.outer(do, V) * (Z &gt; 0)     # share it out, then through the bend
+    gW = dZ.T @ X                      # and finally onto each weight
+    gb = dZ.sum(axis=0)
+
+    # ---- step downhill ------------------------------------------
+    W -= lr * gW;  b -= lr * gb;  V -= lr * gV;  c -= lr * gc
+
+print(loss, np.mean((y &gt; 0.5) == t))    # 0.02  1.0  -&gt; all sixty correct
+</code></pre>
+
+        <p>Two lines are worth pointing at. <span class="lb-n">H = relu(Z)</span> is the fold. Delete it
+        and the whole stack collapses into a single line, exactly as the algebra said, and the accuracy
+        drops to 53%. And <span class="lb-n">dZ = np.outer(do, V) * (Z &gt; 0)</span> is backpropagation in
+        one expression: <span class="lb-n">V</span> shares the blame out by influence, and
+        <span class="lb-n">(Z &gt; 0)</span> is ReLU’s derivative, zeroing the blame for any neuron that
+        was not listening.</p>
+
+        <p>About a hundred thousand arithmetic operations, and it finds a fence in the plane without being
+        told that fences exist. PyTorch does the same thing, with the backward pass written for you.</p>
+
+        <!-- ===================================================== -->
+        <div class="lb-step">Recap</div>
+        <h2>What you now know</h2>
+
+        <ul>
+          <li>Data is <strong>points in a space</strong>, and the shape of the cloud is the problem.</li>
+          <li>A layer is a <strong>map from space to space</strong>. It moves every point at once, not just
+              the ones you have data for.</li>
+          <li>With no activation function a layer can only rotate, stretch, shear and slide, and
+              <strong>any stack of those is a single layer</strong>. Depth would be pointless.</li>
+          <li>The bend lets a layer <strong>fold</strong>, crushing regions together and tearing neighbours
+              apart. Enough folds turn an impossible question into a trivial one, and the last neuron
+              finishes it with <strong>one straight cut</strong>.</li>
+          <li><strong>Loss</strong> turns “how are we doing” into one number that moves whenever the
+              weights move, which accuracy does not.</li>
+          <li><strong>Backpropagation</strong> hands blame backwards along the wires, splitting it by
+              weight, for about the cost of one forward pass. <strong>Gradient descent</strong> then steps
+              every knob against its own slope.</li>
+        </ul>
+
+        <div class="lb-try">
+          <b>Worth doing yourself.</b> Take the code above and break it on purpose. Delete the
+          <span class="lb-n">relu</span> and confirm the accuracy collapses. Set <span class="lb-n">lr =
+          20</span> and watch the loss explode. Cut the hidden layer to two neurons and see it fail the way
+          the figure said it would. Then swap the ring for two interlocking crescents and find out how many
+          neurons that needs. Breaking a working thing teaches more per minute than reading does.
+        </div>
+
+        <p>Chapter 3 takes this somewhere it cannot go yet. Sixty animals and two measurements is a toy. A
+        photograph is fifty thousand numbers, and the same approach falls apart in a specific and
+        interesting way. Fixing that is how we get to networks that actually see.</p>
+      </div>
+    </article>
+
+    <div class="post-foot">
+      <div class="card">
+        <img src="/assets/images/avatar.JPG" alt="Janak Sharma">
+        <div class="n"><b>Janak Sharma</b><br><span>Computer Engineer · Backend &amp; NLP</span></div>
+        <a class="to-all" href="/tutorials/deep-learning/">All chapters →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<link id="hljs-theme" rel="stylesheet" href="/vendor/highlight/github.min.css">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<script src="/vendor/highlight/highlight.min.js"></script>
+<script src="/vendor/katex/katex.min.js"></script>
+<script src="/vendor/katex/auto-render.min.js"></script>
+<script src="/js/site.js?v=8"></script>
+<script>
+  document.querySelectorAll('pre code').forEach(function (el) { if (window.hljs) hljs.highlightElement(el); });
+  function syncHljs(){var l=document.getElementById('hljs-theme');if(!l)return;
+    var dark=(window.Site?window.Site.currentTheme():'light')==='dark';
+    l.href='/vendor/highlight/'+(dark?'github-dark.min.css':'github.min.css');}
+  window.addEventListener('themechange', syncHljs); syncHljs();
+  renderMathInElement(document.body, {delimiters:[
+    {left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},
+    {left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}
+  ], throwOnError:false});
+  (function(){var prog=document.getElementById('progress');
+    function s(){var h=document.documentElement.scrollHeight-window.innerHeight;
+      prog.style.width=(h>0?(window.scrollY/h*100):0)+'%';}
+    s();window.addEventListener('scroll',s,{passive:true});})();
+</script>
+<script src="ch2.js?v=1"></script>
+</body>
+</html>

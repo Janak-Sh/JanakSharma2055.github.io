@@ -161,3 +161,28 @@
 @media (prefers-reduced-motion:reduce){
   .lb-btn{transition:none}
 }
+
+/* ============================================================
+   Chapter 2 additions. Nothing here changes chapter 1.
+   ============================================================ */
+
+/* these containers set their own display, so [hidden] needs help */
+.lb-pills[hidden],.lb-key[hidden],.lb-btns[hidden],.lb-btns2[hidden],.lb-tbl[hidden]{display:none}
+
+/* a second row of controls, for figures with two things to switch */
+.lb-btns2{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:10px}
+
+/* blame travelling backwards down the wires (same dashes, other way) */
+.lb-flow-r{animation-direction:reverse}
+
+/* the raw-numbers view of a dataset, next to the plotted one */
+.lb-tbl-in{max-height:286px;overflow:auto;border:1px solid var(--hair-2);border-radius:11px;
+  background:var(--lb-plot)}
+.lb-tbl table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.74rem}
+.lb-tbl th{position:sticky;top:0;background:var(--surface);color:var(--muted);text-align:right;
+  font-weight:600;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;
+  padding:8px 14px;border-bottom:1px solid var(--hair)}
+.lb-tbl td{text-align:right;padding:4px 14px;color:var(--ink-2);border-bottom:1px solid var(--hair-2)}
+.lb-tbl td.c1{color:var(--lb-c1);font-weight:640}
+.lb-tbl td.c3{color:var(--lb-c3);font-weight:640}
+.lb-tbl-note{font-size:.8rem;line-height:1.55;color:var(--muted);margin:11px 0 0}
