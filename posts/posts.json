@@ -1,5 +1,13 @@
 [
   {
+    "slug": "non-coding-rna-history",
+    "title": "Non-coding RNA, in One Connected Story",
+    "date": "2026-08-10",
+    "category": "Bioinformatics",
+    "summary": "A guide to how the field arrived where it is — tRNA and rRNA, ribozymes, riboswitches and guide RNAs — and why a fold that outlives its own letters is what forces RNA search to use covariance models instead of BLAST.",
+    "math": false
+  },
+  {
     "slug": "rfam-from-the-inside",
     "title": "Reading Rfam From the Inside",
     "date": "2026-08-02",
