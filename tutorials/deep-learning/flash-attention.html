@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FlashAttention from First Principles · Janak Sharma</title>
+<meta name="description" content="How FlashAttention made attention fast by moving less data: GPU memory hierarchy, tiling and the online-softmax trick, with interactive figures.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: one story column read top to bottom; each part ends with one figure or hands-on scene.
+   Colour carries meaning everywhere: orange = on-chip SRAM (fast, tiny), blue = HBM (big, slower), violet = CPU side, teal = compute units. */
+:root{
+  --bg:#f4f5f8; --surface:#ffffff; --surface-2:#eaedf3; --ink:#171e2a; --muted:#596377; --line:#d5dae3;
+  --sram:#cf5a14; --sram-soft:#fbe2d1; --hbm:#2559c4; --hbm-soft:#d9e4f9; --dram:#6f5ea3; --dram-soft:#e6e1f2;
+  --core:#0f8577; --core-soft:#d3efea; --good:#1b7a4d; --good-soft:#d6efe2; --ghost:#dde2ea;
+  --f-display:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-text:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e131b; --surface:#151c27; --surface-2:#1e2734; --ink:#e4e9f1; --muted:#9aa5b6; --line:#2c3646;
+    --sram:#ff8b45; --sram-soft:#3b2416; --hbm:#74a1ff; --hbm-soft:#172647; --dram:#ad9fe4; --dram-soft:#29233f;
+    --core:#3fd0bd; --core-soft:#113430; --good:#4cc98a; --good-soft:#123324; --ghost:#253040; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e131b; --surface:#151c27; --surface-2:#1e2734; --ink:#e4e9f1; --muted:#9aa5b6; --line:#2c3646;
+  --sram:#ff8b45; --sram-soft:#3b2416; --hbm:#74a1ff; --hbm-soft:#172647; --dram:#ad9fe4; --dram-soft:#29233f;
+  --core:#3fd0bd; --core-soft:#113430; --good:#4cc98a; --good-soft:#123324; --ghost:#253040; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.7 var(--f-ui);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--hbm)}
+:focus-visible{outline:2px solid var(--sram);outline-offset:2px;border-radius:4px}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px}
+.top .name{font:800 15px var(--f-display);white-space:nowrap}
+.dots{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.dots a{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:500 12px var(--f-mono);color:var(--muted);text-decoration:none;border:1px solid var(--line);background:var(--surface)}
+.dots a.on{background:var(--sram);border-color:var(--sram);color:#fff}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--f-ui);padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.theme-btn:hover{border-color:var(--sram)}
+.theme-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hero{padding-block:60px 10px}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sram)}
+h1{font:800 clamp(38px,6.4vw,66px)/1.02 var(--f-display);letter-spacing:-.03em;margin:14px 0 20px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--sram)}
+.lede{font-size:clamp(18px,2.3vw,21px);line-height:1.55;color:var(--muted);max-width:44ch;margin:0}
+.map{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.map a{font:500 13px var(--f-ui);text-decoration:none;color:var(--ink);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.map a:hover{border-color:var(--sram)}
+section{padding-block:60px 8px;scroll-margin-top:60px}
+.part{font:500 13px var(--f-mono);color:var(--sram);letter-spacing:.08em;text-transform:uppercase}
+h2{font:700 clamp(28px,4.2vw,42px)/1.1 var(--f-display);letter-spacing:-.02em;margin:8px 0 20px;text-wrap:balance}
+.story{max-width:64ch}
+.story p{margin:0 0 16px}
+.story ul{margin:0 0 16px;padding-left:22px}.story li{margin-bottom:8px}
+.story b{font-weight:600}
+.k-sram{color:var(--sram);font-weight:600}.k-hbm{color:var(--hbm);font-weight:600}.k-dram{color:var(--dram);font-weight:600}.k-core{color:var(--core);font-weight:600}
+.key{font:600 clamp(18px,2.3vw,21px)/1.45 var(--f-display);padding:16px 20px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin:24px 0;max-width:64ch}
+.key::before{content:"Key idea";display:block;font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sram);margin-bottom:6px}
+details.deep{max-width:64ch;margin:14px 0;border-top:1px dashed var(--line);padding-top:12px}
+details.deep summary{cursor:pointer;font:500 14px var(--f-ui);color:var(--muted)}
+details.deep summary::marker{color:var(--sram)}
+details.deep .in{padding-top:8px;font-size:15px}
+details.deep p{margin:0 0 10px}
+.m{font-family:var(--f-mono);font-size:.88em;white-space:nowrap;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.m sup,.m sub{font-size:.75em}
+pre.code{font:13px/1.65 var(--f-mono);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;max-width:100%;margin:10px 0}
+pre.code .c{color:var(--muted)}
+.scene{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin:26px 0;min-width:0}
+.scene-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:14px}
+.scene-h h3{font:700 17px var(--f-display);margin:0}
+.scene-h span{font-size:13px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:500 14px var(--f-ui);padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--sram);border-color:var(--sram);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:500 14px var(--f-ui);padding:8px 14px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.say{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--surface-2);font-size:16px;line-height:1.55;min-height:3.3em}
+.say .m{background:var(--surface)}
+.tally{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tally div{flex:1 1 150px;background:var(--surface-2);border-radius:10px;padding:10px 14px}
+.tally small{display:block;font-size:12px;color:var(--muted)}
+.tally b{font:700 20px var(--f-mono);font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--sram);width:100%}
+.scroll{overflow-x:auto;max-width:100%}
+/* GPU figure */
+.gpu-fig{min-width:640px}
+.gpu-fig svg{width:100%;height:auto;display:block}
+.gpu-fig text{font-family:var(--f-mono);fill:var(--ink)}
+.gpu-fig .t-sm{font-size:10px;fill:var(--muted)}
+.gpu-fig .t-lg{font:700 13px var(--f-display);fill:var(--ink)}
+.gpu-fig [data-part]{cursor:pointer}
+.gpu-fig [data-part]:hover>rect,.gpu-fig rect[data-part]:hover{filter:brightness(.94)}
+.gpu-fig .sel>rect:first-child,.gpu-fig rect.sel{stroke:var(--ink);stroke-width:2.5}
+.gpu-info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--surface-2)}
+.gpu-info h4{font:700 18px var(--f-display);margin:0}
+.gpu-info p{margin:0;grid-column:1/-1;font-size:15px;color:var(--muted)}
+.gpu-info .specs{font:600 13px var(--f-mono);text-align:right;white-space:nowrap}
+.flow-cap{font:500 14px var(--f-ui);color:var(--muted);min-height:1.6em}
+/* timeline */
+.tl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px;align-items:center;margin-top:8px}
+.tl .ln{font:600 12px var(--f-mono);color:var(--muted)}
+.tl .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.tl .bar i{display:block;height:100%;border-right:1px solid var(--surface)}
+.seg-launch{background:var(--dram)}.seg-load{background:var(--hbm)}.seg-comp{background:var(--core)}.seg-idle{background:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.verdict{margin-top:14px;font:600 17px var(--f-display)}
+.verdict span{display:block;font:400 15px var(--f-ui);color:var(--muted)}
+.daybar{display:flex;height:40px;border-radius:12px;overflow:hidden;margin-top:12px;background:var(--hbm-soft)}
+.daybar .cook{background:var(--core);color:#fff;display:flex;align-items:center;padding-left:12px;font:600 13px var(--f-ui);white-space:nowrap;transition:width .25s;overflow:hidden}
+.daybar .wait{flex:1;color:var(--hbm);display:flex;align-items:center;justify-content:flex-end;padding-right:12px;font:600 13px var(--f-ui);white-space:nowrap;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{font:500 13px var(--f-ui);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed="true"]{border-color:var(--sram);color:var(--sram)}
+/* round trips */
+.lanes{display:grid;gap:12px}
+.lane{display:grid;grid-template-columns:150px minmax(0,1fr) 110px;gap:12px;align-items:center}
+.lane .lbl b{display:block;font:700 15px var(--f-display)}
+.lane .lbl span{font-size:12px;color:var(--muted)}
+.track{position:relative;height:28px;border-radius:14px;background:var(--surface-2);border:0;cursor:pointer;padding:0}
+.track .runner{position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--core)}
+.track .dest{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:5px}
+.lane .tm{font:500 13px var(--f-mono);color:var(--muted);text-align:right}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pipe .op{padding:10px 14px;border-radius:10px;background:var(--core-soft);color:var(--core);font:600 14px var(--f-mono)}
+.pipe .mem{padding:6px 10px;border-radius:8px;background:var(--hbm-soft);color:var(--hbm);font:600 12px var(--f-mono)}
+.pipe .arr{color:var(--muted);font:600 16px var(--f-mono)}
+.pipe .fused{padding:10px 14px;border-radius:10px;background:var(--core-soft);color:var(--core);font:600 14px var(--f-mono);border:2px dashed var(--core)}
+/* grids */
+.grid{display:grid;grid-template-columns:repeat(var(--n),var(--s,30px));gap:3px}
+.grid i{height:var(--s,30px);border-radius:4px;background:var(--surface-2);transition:background .2s,box-shadow .2s}
+.grid i.on{background:var(--sram-soft);box-shadow:inset 0 0 0 2px var(--sram)}
+.grid i.saved{background:var(--hbm-soft);box-shadow:inset 0 0 0 1.5px var(--hbm)}
+.grid i.gone{background:repeating-linear-gradient(45deg,var(--ghost),var(--ghost) 3px,transparent 3px,transparent 7px)}
+.mm{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.mm figure{margin:0;display:grid;gap:6px;justify-items:center}
+.mm figcaption{font:600 14px var(--f-mono)}
+.sym{font:600 22px var(--f-mono);color:var(--muted)}
+.table-vis{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.tv-box{display:grid;gap:6px;justify-items:center;font:500 12px var(--f-mono);color:var(--muted)}
+.strip{width:14px;background:var(--hbm);border-radius:3px;transition:height .3s}
+.square{background:var(--hbm-soft);border:2px solid var(--hbm);border-radius:6px;transition:width .3s,height .3s}
+.trips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.trip{flex:1 1 120px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);font-size:14px;line-height:1.35;transition:all .2s}
+.trip small{display:block;font:500 11px var(--f-mono);color:var(--muted);margin-bottom:2px}
+.trip.on{border-color:var(--core);background:var(--core-soft)}
+.trip.w.on{border-color:var(--hbm);background:var(--hbm-soft)}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{width:64px;height:80px;border-radius:10px;display:grid;place-items:center;font:700 21px var(--f-mono);border:1.5px solid var(--line);background:var(--surface-2);color:transparent;transition:all .25s}
+.card.up{background:var(--surface);color:var(--ink)}
+.card.now{border-color:var(--sram);box-shadow:0 0 0 3px var(--sram-soft)}
+.card.best{color:var(--sram)}
+.shares{display:flex;gap:8px;align-items:flex-end;height:100px;margin-top:14px}
+.shares div{width:64px;height:100%;display:grid;align-content:end;justify-items:center;gap:4px}
+.shares i{display:block;width:60%;background:var(--hbm);border-radius:4px 4px 0 0}
+.shares span{font:500 12px var(--f-mono);color:var(--muted)}
+.fa{display:grid;grid-template-columns:auto auto auto;gap:8px 12px;justify-content:start;align-items:start}
+.fa .lab{font:600 13px var(--f-mono);color:var(--muted)}
+.vstrip{display:grid;gap:3px}
+.vstrip i{width:22px;height:30px;border-radius:4px;background:var(--surface-2);transition:all .2s}
+.hstrip{display:grid;grid-template-columns:repeat(8,30px);gap:3px}
+.hstrip i{height:22px;border-radius:4px;background:var(--surface-2);transition:all .2s}
+.vstrip i.on,.hstrip i.on{background:var(--sram-soft);box-shadow:inset 0 0 0 2px var(--sram)}
+.vstrip i.saved{background:var(--hbm-soft);box-shadow:inset 0 0 0 1.5px var(--hbm)}
+.notes{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;min-height:34px}
+.notes div{padding:6px 12px;border-radius:10px;background:var(--sram-soft);color:var(--sram);font:600 13px var(--f-mono)}
+.cmp-table{width:100%;border-collapse:collapse;font-size:15px;margin:16px 0}
+.cmp-table th,.cmp-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp-table th{font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cmp-table td:nth-child(3){color:var(--sram);font-weight:600}
+.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:14px}
+.src{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none;color:var(--ink)}
+.src:hover{border-color:var(--sram)}
+.src b{display:block;font:700 15px var(--f-display)}
+.src span{font-size:13px;color:var(--muted)}
+.tldr{margin-top:28px;max-width:64ch;padding:16px 20px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:16px;line-height:1.6}
+.tldr b{color:var(--sram)}
+.next{display:block;margin-top:36px;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--ink);font:700 18px/1.3 var(--f-display);max-width:64ch}
+.next small{display:block;font:500 12px var(--f-mono);color:var(--sram);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.next:hover{border-color:var(--sram)}
+.formula{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;max-width:64ch;margin:14px 0 6px}
+.formula div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.formula span{display:block;font-size:12px;color:var(--muted)}
+.formula b{font:600 15px var(--f-mono)}
+.bm-row{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center}
+.bm-fig{display:grid;gap:6px;justify-items:center}
+.bm-fig>span{font:600 14px var(--f-mono)}
+.bm{display:grid;grid-template-columns:repeat(2,auto);gap:6px}
+.bm-b{display:grid;grid-template-columns:repeat(2,30px);gap:2px;padding:3px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);transition:opacity .2s}
+.bm-b span{height:28px;display:grid;place-items:center;font:600 13px var(--f-mono);border-radius:3px;background:var(--surface-2);color:var(--ink)}
+.bm-b.k1{border-color:var(--core)}.bm-b.k1 span{background:var(--core-soft);color:var(--core)}
+.bm-b.k2{border-color:var(--dram)}.bm-b.k2 span{background:var(--dram-soft);color:var(--dram)}
+.bm-b.sel{border-color:var(--sram)}.bm-b.sel span{background:var(--sram-soft);color:var(--sram)}
+.bm-b.dim{opacity:.35}
+button.bm-b{cursor:pointer;font:inherit;color:inherit}
+button.bm-b:hover{border-color:var(--sram)}
+.eqn{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-top:18px;padding-bottom:4px}
+.eqn .eo{font:600 18px var(--f-mono);color:var(--muted)}
+.eqn .en{font:600 14px var(--f-mono);white-space:nowrap}
+.eqn .grp{display:grid;justify-items:center;gap:4px}
+.eqn .grp small{font:500 11px var(--f-mono);color:var(--muted);white-space:nowrap}
+.c1{color:var(--core);font-weight:700}.c2{color:var(--dram);font-weight:700}
+footer{margin-block:50px 70px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+/* calm, article-first overrides: fewer boxes, figures sit in the text */
+.scene{background:none;border:0;border-radius:0;margin:36px 0;padding:22px 0 0;border-top:1px solid var(--line)}
+.scene-h h3{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.key{background:none;border:0;border-left:3px solid var(--sram);border-radius:0;padding:2px 0 2px 18px;margin:30px 0;font:600 19px/1.5 var(--f-ui)}
+.key::before{content:none}
+.say{background:none;border-radius:0;padding:0;color:var(--muted);font-size:15.5px;min-height:3em}
+.say b{color:var(--ink)}
+.say .m{background:var(--surface-2)}
+.tally{gap:32px}
+.tally div{flex:0 0 auto;background:none;padding:0;border-radius:0}
+.tally b{font-size:17px}
+.next{border:0;background:none;padding:0;margin-top:44px;font-size:17px;color:var(--hbm)}
+.next:hover{text-decoration:underline}
+.tldr{background:none;border:0;border-radius:0;padding:0;font-size:17px}
+.formula{display:block;margin:16px 0}
+.formula div{background:none;border:0;border-radius:0;padding:5px 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-bottom:1px solid var(--line)}
+.formula div:last-child{border-bottom:0}
+.formula span{min-width:150px}
+.gpu-info{background:none;border-radius:0;padding:14px 0 0}
+.notes div{background:none;padding:0;border-radius:0;font-weight:500}
+.notes{gap:18px}
+.trip{border-width:1px}
+.sources{display:block;max-width:64ch}
+.src{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 0}
+.src:hover b{color:var(--sram)}
+.src b{display:inline;font-size:16px}
+.src span{margin-left:8px}
+.part{color:var(--muted)}
+/* editorial, hand-made feel */
+body{font-family:var(--f-text);font-size:19px;line-height:1.65}
+.top .wrap{justify-content:space-between}
+.top .name{font:600 16px var(--f-text)}
+.byline{font:400 15px var(--f-ui);color:var(--muted)}
+h1{font:700 clamp(36px,5.6vw,56px)/1.1 var(--f-display);letter-spacing:-.015em;max-width:20ch}
+.lede{font-family:var(--f-text);font-style:italic;color:var(--muted);font-size:21px}
+.tldr{font-size:19px;max-width:64ch;margin-top:26px}
+h2{font:700 clamp(27px,3.6vw,36px)/1.2 var(--f-display);letter-spacing:-.01em;margin-top:0}
+h2 .num{color:var(--muted);font-weight:400}
+section{padding-block:56px 0}
+.story p,.story li{font-size:19px}
+.scene-h h3{font:600 15px var(--f-ui);letter-spacing:0;text-transform:none;color:var(--ink)}
+.say{font-family:var(--f-ui);font-size:15px}
+details.deep summary{font-family:var(--f-ui)}
+.gpu-info p{font-family:var(--f-ui)}
+.verdict{font-family:var(--f-ui)}
+@media (max-width:640px){
+  .top .name{display:none}
+  .lane{grid-template-columns:minmax(0,1fr) 90px}.lane .lbl{grid-column:1/-1}
+  .tl{grid-template-columns:minmax(0,1fr)}
+  .scene{padding:16px}
+  .card,.shares div{width:46px}.card{height:62px;font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="/blog.html" style="color:inherit;text-decoration:none" title="Back to Janak Sharma's writing">← Janak Sharma</a>
+    <button class="theme-btn" id="theme-btn" type="button"></button>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="hero">
+  <div class="byline">November 2026 · 15 minute read</div>
+  <h1>How FlashAttention made attention fast by moving less data</h1>
+  <p class="lede">FlashAttention doesn't do less math and isn't an approximation. It gives exactly the same answer as standard attention. To see why it's faster, we start inside the GPU.</p>
+  <p class="tldr">In short: GPUs can do math much faster than they can fetch data from their own memory. Standard attention builds an N×N matrix and pushes it back and forth through that slow memory, so it spends most of its time waiting. FlashAttention splits the work into tiles that fit in the GPU's fast on-chip memory, and uses a running-softmax trick so the N×N matrix is never stored at all. The answer is the same, with far less data movement.</p>
+</div>
+
+<!-- 1 -->
+<section id="p1">
+  <h2><span class="num">1.</span> Inside a GPU</h2>
+  <div class="story">
+    <p>A GPU is a large set of small processors called streaming multiprocessors (SMs). An NVIDIA A100 has 108 of them. Each SM contains <span class="k-core">compute units</span> (including tensor cores, built for matrix multiplication), plus a small, very fast on-chip memory called <span class="k-sram">SRAM</span>, also known as <i>shared memory</i>.</p>
+    <p>Around the chip sits <span class="k-hbm">HBM</span> (High Bandwidth Memory), the "40 GB" or "80 GB" on the spec sheet. Your model's weights, activations and every PyTorch tensor live there. Further away, across a PCIe cable, is the <span class="k-dram">CPU</span> and its memory. The CPU runs your Python code and tells the GPU what to do.</p>
+    <p>Click any part of the figure to learn what it does, or press Follow the data.</p>
+  </div>
+  <div class="scene">
+    <div class="scene-h"><h3>NVIDIA A100, simplified</h3><button class="btn pri" id="flow-go">Follow the data</button></div>
+    <div class="scroll"><div class="gpu-fig"><svg id="gpu" viewBox="0 0 860 430" role="img" aria-label="Diagram of a CPU connected over PCIe to a GPU with HBM stacks, L2 cache and streaming multiprocessors"></svg></div></div>
+    <div class="flow-cap" id="flow-cap"></div>
+    <div class="gpu-info" id="gpu-info" aria-live="polite"></div>
+  </div>
+  <details class="deep"><summary>The numbers in one table</summary><div class="in">
+    <table class="cmp-table"><thead><tr><th>Memory</th><th>Size (A100)</th><th>Bandwidth</th></tr></thead><tbody>
+      <tr><td>Registers + SRAM (on each SM)</td><td>~20 MB total (192 KB SRAM per SM)</td><td>~19 TB/s</td></tr>
+      <tr><td>L2 cache (shared)</td><td>40 MB</td><td>a few TB/s</td></tr>
+      <tr><td>HBM (GPU memory)</td><td>40–80 GB</td><td>1.5–2 TB/s</td></tr>
+      <tr><td>CPU DRAM (over PCIe)</td><td>up to TBs</td><td>~12–32 GB/s</td></tr></tbody></table>
+  </div></details>
+</section>
+
+<!-- 2 -->
+<section id="p2">
+  <h2><span class="num">2.</span> Compute-bound, memory-bound, CPU-bound</h2>
+  <div class="story">
+    <p>Every operation PyTorch runs on the GPU (a matmul, a softmax, an add) is a kernel. The CPU launches the kernel, and the GPU reads the inputs from HBM, computes, and writes the result back. Each of those three steps can be the bottleneck:</p>
+    <ul>
+      <li><b>Compute-bound:</b> the math itself takes the longest, so the tensor cores are busy all the time. Large matrix multiplies are like this. This is the good case: the hardware is being used fully.</li>
+      <li><b>Memory-bound:</b> moving data to and from HBM takes longer than the math, so compute units sit idle waiting. Elementwise ops (add, ReLU, dropout) and reductions (softmax, LayerNorm) are like this.</li>
+      <li><b>CPU-bound (overhead-bound):</b> the GPU finishes each kernel faster than the CPU can launch the next. Each launch costs a few microseconds of Python and driver overhead, so many tiny operations leave the GPU waiting on the CPU.</li>
+    </ul>
+  </div>
+  <div class="scene">
+    <div class="scene-h"><h3>What the timeline looks like</h3>
+      <div class="seg" id="tl-mode"><button data-k="compute" aria-pressed="true">Compute-bound</button><button data-k="memory" aria-pressed="false">Memory-bound</button><button data-k="cpu" aria-pressed="false">CPU-bound</button></div></div>
+    <div class="tl" id="tl"></div>
+    <div class="legend"><span><i class="seg-launch"></i>CPU launching a kernel</span><span><i class="seg-load"></i>GPU moving data (HBM)</span><span><i class="seg-comp"></i>GPU computing</span><span><i style="background:var(--surface-2)"></i>idle</span></div>
+    <div class="verdict" id="tl-verdict"></div>
+  </div>
+  <div class="story">
+    <p>Whether a kernel is compute- or memory-bound comes down to one ratio, its arithmetic intensity: how many operations it does for each byte it moves. An A100 does 312 trillion FP16 operations per second but reads only 1.5 TB/s from HBM, so a kernel needs about 208 operations per byte to keep the tensor cores busy. Elementwise ops manage less than 1. Standard attention manages about 30. Large matrix multiplies manage over 1,000.</p>
+  </div>
+  <details class="deep"><summary>How each problem is fixed in practice</summary><div class="in">
+    <p><b>CPU-bound:</b> launch fewer, bigger kernels: larger batches, CUDA Graphs, <span class="m">torch.compile</span>. <b>Memory-bound:</b> fuse operations so intermediates stay on-chip, and tile so data loaded into SRAM is reused. <b>Compute-bound:</b> use tensor cores and lower precision (FP16, BF16, FP8). The chart of attainable speed against intensity is called the <i>roofline model</i>.</p>
+  </div></details>
+</section>
+
+<!-- 3 -->
+<section id="p3">
+  <h2><span class="num">3.</span> Why moving data is the real problem</h2>
+  <div class="story">
+    <p>Compute has improved much faster than memory bandwidth for years. On modern GPUs, getting a number from HBM costs far more time (and energy) than doing math on it. Here's the same piece of data fetched from each level:</p>
+  </div>
+  <div class="scene">
+    <div class="scene-h"><h3>Fetch the same data from each level</h3><span>Durations scaled from A100 bandwidths</span></div>
+    <div class="lanes" id="lanes"></div>
+    <div class="row" style="margin-top:14px"><button class="btn pri" id="fetch-all">Fetch from all three</button></div>
+    <div class="say" id="lane-say">Tap a lane, or fetch from all three at once.</div>
+  </div>
+  <div class="story">
+    <p>It gets worse because each kernel does a full round trip to HBM. A chain of three small operations reads and writes the whole tensor three times, even though the intermediate results are thrown away straight after. Kernel fusion combines them into one kernel, so the intermediate results stay in SRAM and registers:</p>
+  </div>
+  <div class="scene">
+    <div class="scene-h"><h3>Three ops: separate vs fused</h3><div class="seg" id="fuse-mode"><button data-f="0" aria-pressed="true">Separate kernels</button><button data-f="1" aria-pressed="false">One fused kernel</button></div></div>
+    <div class="pipe" id="pipe"></div>
+    <div class="say" id="fuse-say"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="p4">
+  <h2><span class="num">4.</span> Tiling a matrix multiply</h2>
+  <div class="story">
+    <p>Fusion works when each output needs only its own inputs, like scaling every number in a tensor. A matrix multiply is harder. Every output needs a whole row of A and a whole column of B, and for large matrices those rows and columns don't fit in SRAM.</p>
+    <p>What saves us is a simple fact: a matrix multiply can be split into blocks. Each entry of C is a sum:</p>
+    <p><span class="m">C[i,j] = A[i,1]·B[1,j] + A[i,2]·B[2,j] + A[i,3]·B[3,j] + A[i,4]·B[4,j]</span></p>
+    <p>Nothing stops us from adding that sum in two halves. The <span class="k-core">first half</span> uses only columns 1–2 of A and rows 1–2 of B. The <span class="k-dram">second half</span> uses columns 3–4 of A and rows 3–4 of B. Do this for a 2×2 group of outputs at once and each half becomes a small matrix multiply of 2×2 blocks:</p>
+    <p><span class="m">C<sub>11</sub> = A<sub>11</sub>·B<sub>11</sub> + A<sub>12</sub>·B<sub>21</sub></span></p>
+    <p>Here it is with real numbers. Click any block of C to see how it's built.</p>
+  </div>
+  <div class="scene">
+    <div class="scene-h"><h3>Two 4×4 matrices, split into 2×2 blocks</h3><span>Click a block of C</span></div>
+    <div class="scroll"><div class="bm-row" id="bd-mats"></div></div>
+    <div class="scroll"><div class="eqn" id="bd-eq"></div></div>
+    <div class="say" id="bd-say"></div>
+  </div>
+  <div class="story">
+    <p>So a big matrix multiply is just many small ones added together, and each small one needs only two blocks at a time. Two blocks fit in SRAM easily. Load them once, do all the work they're involved in, then move on. That's tiling. Here's how many HBM loads it saves:</p>
+  </div>
+  <div class="scene">
+    <div class="scene-h"><h3>Tiling a matrix multiply: count the loads</h3>
+      <div class="seg" id="tile-mode"><button data-t="1" aria-pressed="true">No tiling</button><button data-t="2" aria-pressed="false">2×2 tiles</button><button data-t="4" aria-pressed="false">Everything at once</button></div></div>
+    <div class="scroll"><div class="mm" id="mm"></div></div>
+    <div class="say" id="mm-say"></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="mm-play">Play</button><button class="btn" id="mm-step">Next step</button><button class="btn" id="mm-reset">Reset</button></div>
+    <div class="tally"><div><small>numbers loaded from HBM</small><b id="mm-fetch">0</b></div><div><small>SRAM needed at once</small><b id="mm-space" style="font-size:15px"></b></div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="p5">
+  <h2><span class="num">5.</span> Standard attention and its N×N matrix</h2>
+  <div class="story">
+    <p>We now have the tools we need. The GPU is fast at math and slow at moving data, fusion removes round trips, and tiling reuses data in SRAM. Time to look at attention.</p>
+    <p>Attention lets every token look at every other token. With N tokens, each turned into a query (Q), key (K) and value (V) vector of size d (typically 64–128), it computes:</p>
+    <p><span class="m">S = QKᵀ</span> score every query against every key &nbsp;→&nbsp; <span class="m">P = softmax(S)</span> turn each row into weights that sum to 1 &nbsp;→&nbsp; <span class="m">O = PV</span> mix the values by those weights.</p>
+    <p>Q, K, V and O are N×d, which is small. S and P are N×N. Double the sequence length and they become four times bigger:</p>
+  </div>
+  <div class="scene">
+    <div class="scene-h"><h3>The attention matrix vs sequence length</h3><span>Drag to change N</span></div>
+    <input type="range" id="len" min="10" max="17" step="1" value="12" aria-label="Sequence length">
+    <div class="table-vis" style="margin-top:14px">
+      <div class="tv-box"><div class="strip" id="tv-strip"></div>Q (N×d)</div>
+      <div class="tv-box"><div class="square" id="tv-sq"></div>S (N×N)</div>
+    </div>
+    <div class="say" id="len-say"></div>
+    <div class="scene-h" style="margin-top:22px"><h3>What a standard implementation does</h3><button class="btn pri" id="trip-play">Play</button></div>
+    <div class="trips" id="trips"></div>
+  </div>
+  <div class="story">
+    <p>The two matmuls hold most of the FLOPs, but most of the <i>time</i> goes to writing S and P to HBM and reading them back. That makes standard attention memory-bound. Memory also grows as N², which is why long contexts used to run out of GPU memory.</p>
+    <p>Why not just fuse it, or tile it like a matmul? QKᵀ and PV tile fine. Softmax is the obstacle: normalizing a row needs the <i>maximum</i> and the <i>sum</i> over the entire row, so it seems you can't finish any block until you've seen all of them.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="p6">
+  <h2><span class="num">6.</span> Computing softmax in one pass</h2>
+  <div class="story">
+    <p>Softmax gives each score <span class="m">x</span> a weight of <span class="m">e<sup>x</sup></span>, then divides by the sum of all weights. For numerical safety, implementations compute <span class="m">e<sup>x − max</sup></span>, measuring each weight relative to the largest score.</p>
+    <p>The trick, called online softmax, is to keep a running max and a running sum as scores arrive. When a bigger score shows up, rescale the sum so far by <span class="m">e<sup>old max − new max</sup></span>. You never have to go back to earlier scores. It works the same when scores arrive in blocks, which is exactly what tiling needs.</p>
+  </div>
+  <div class="scene">
+    <div class="scene-h"><h3>Scores arriving one at a time</h3><button class="btn" id="cards-new">New scores</button></div>
+    <div class="cards" id="cards"></div>
+    <div class="tally"><div><small>running max</small><b id="c-best">—</b></div><div><small>running sum of e<sup>x − max</sup></small><b id="c-total">0</b></div></div>
+    <div class="say" id="cards-say">Reveal the first score.</div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="cards-flip">Reveal next score</button><button class="btn" id="cards-reset">Start over</button></div>
+    <div class="shares" id="shares" hidden></div>
+  </div>
+  <div class="story">
+    <p>Attention doesn't even need the softmax weights themselves, only the weighted mix of values <span class="m">O = PV</span>. So you can also keep a running output and rescale it in exactly the same way. The whole row then takes a single pass.</p>
+  </div>
+<div class="formula" aria-label="Online softmax update rule">
+    <div><span>1 · new max</span><b>m′ = max(m, x)</b></div>
+    <div><span>2 · rescale factor</span><b>s = e<sup>m − m′</sup></b></div>
+    <div><span>3 · running sum</span><b>ℓ ← s·ℓ + e<sup>x − m′</sup></b></div>
+    <div><span>4 · running output</span><b>o ← s·o + e<sup>x − m′</sup>·v</b></div>
+    <div><span>at the end</span><b>output = o / ℓ</b></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="p7">
+  <h2><span class="num">7.</span> How FlashAttention works</h2>
+  <div class="story">
+    <p>FlashAttention runs attention as one fused kernel. Each SM takes a block of queries and keeps it in SRAM. It then streams through K and V block by block. For each block it computes a small piece of S in SRAM, updates the running max, sum and output for its rows, and throws that piece of S away. When all blocks are done, it divides by the sum and writes the final output to HBM once.</p>
+    <p>The N×N matrix is never written to HBM. Only one small tile of it exists at a time, inside SRAM.</p>
+  </div>
+  <div class="scene">
+    <div class="scene-h"><h3>Standard vs FlashAttention, N = 8, blocks of 2</h3>
+      <div class="seg" id="fa-mode"><button data-m="std" aria-pressed="false">Standard</button><button data-m="flash" aria-pressed="true">FlashAttention</button></div></div>
+    <div class="scroll"><div class="fa" id="fa"></div></div>
+    <div class="notes" id="fa-notes"></div>
+    <div class="say" id="fa-say"></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="fa-play">Play</button><button class="btn" id="fa-step">Next step</button><button class="btn" id="fa-reset">Reset</button></div>
+    <div class="tally"><div><small>N×N entries moved through HBM</small><b id="fa-table">0</b></div><div><small>kernel launches</small><b id="fa-k">0</b></div></div>
+  </div>
+  <div class="story">
+    <p>Where the speedup comes from:</p>
+    <ul>
+      <li><b>No N×N traffic.</b> HBM reads and writes drop from roughly N² to roughly N·d, so attention moves from memory-bound to mostly compute-bound.</li>
+      <li><b>One kernel instead of several.</b> Matmul, scaling, masking, softmax, dropout and matmul are fused, with no intermediate round trips and fewer launches.</li>
+      <li><b>Linear memory.</b> Only one max and sum per row is stored, not the N×N matrix, so much longer sequences fit on the GPU.</li>
+      <li><b>Exact.</b> The rescaling makes the result mathematically identical to standard attention.</li>
+    </ul>
+  </div>
+  <details class="deep"><summary>What about training?</summary><div class="in">
+    <p>The backward pass needs the attention weights P again. Instead of storing them, FlashAttention <b>recomputes</b> each tile from Q, K and the saved per-row max and sum. That's extra math but far less memory traffic, and since attention is memory-bound, recomputing is faster than reading a stored N×N matrix back from HBM.</p>
+  </div></details>
+</section>
+
+<!-- 7 -->
+<section id="p8">
+  <h2><span class="num">8.</span> Results</h2>
+  <div class="scroll"><table class="cmp-table">
+    <thead><tr><th></th><th>Standard attention</th><th>FlashAttention</th></tr></thead>
+    <tbody>
+      <tr><td>HBM traffic</td><td>grows with N² (S and P round trips)</td><td>much lower; S and P never touch HBM</td></tr>
+      <tr><td>Extra memory</td><td>N×N matrix</td><td>2 numbers per row</td></tr>
+      <tr><td>Kernels</td><td>several (matmul, softmax, mask, dropout, matmul)</td><td>one fused kernel</td></tr>
+      <tr><td>Bottleneck</td><td>memory-bound</td><td>mostly compute-bound</td></tr>
+      <tr><td>Answer</td><td>exact</td><td>exact, the same result</td></tr>
+    </tbody></table></div>
+  <div class="story">
+    <p>The 2022 paper reported attention running 2–4× faster, 15% faster BERT-large training than the MLPerf record, up to 3× faster GPT-2 training, and enough memory savings for sequences of 16K–64K tokens. FlashAttention-2 (2023) reorganized the loops and work split to reach about 2× more. FlashAttention-3 (2024) uses Hopper GPU features (asynchronous copies, FP8) to reach about 75% of an H100's peak. In PyTorch you get it through <span class="m">F.scaled_dot_product_attention</span>.</p>
+  </div>
+  <div class="story"><p>Further reading:</p></div>
+  <div class="sources">
+    <a class="src" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener"><b>FlashAttention paper</b><span>Dao et al., 2022</span></a>
+    <a class="src" href="https://arxiv.org/abs/2307.08691" target="_blank" rel="noopener"><b>FlashAttention-2</b><span>Dao, 2023</span></a>
+    <a class="src" href="https://horace.io/brrr_intro.html" target="_blank" rel="noopener"><b>Making deep learning go brrrr</b><span>Horace He on compute, memory and overhead</span></a>
+    <a class="src" href="https://courses.cs.washington.edu/courses/cse599m/23sp/notes/flashattn.pdf" target="_blank" rel="noopener"><b>From online softmax to FlashAttention</b><span>Zihao Ye's short derivation</span></a>
+    <a class="src" href="https://gordicaleksa.medium.com/eli5-flash-attention-5c44017022ad" target="_blank" rel="noopener"><b>ELI5: FlashAttention</b><span>Aleksa Gordić's walkthrough</span></a>
+    <a class="src" href="https://www.youtube.com/watch?v=gBMO1JZav44" target="_blank" rel="noopener"><b>How FlashAttention accelerates generative AI</b><span>The video that inspired this page</span></a>
+  </div>
+  <footer>Hardware figures are for an NVIDIA A100 as quoted in the FlashAttention paper. The GPU figure is simplified: a real A100 has 108 SMs in 7 GPCs, and 5 active HBM2 stacks.</footer>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function seg(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b);});}
+function gridHTML(n,cls,s){let h=`<div class="grid" style="--n:${n};${s?`--s:${s}px`:''}">`;for(let r=0;r<n;r++)for(let c=0;c<n;c++)h+=`<i class="${cls(r,c)}"></i>`;return h+'</div>';}
+function runner(o){let i=0,t=null;const play=$(o.play);
+  function stop(){clearInterval(t);t=null;play.textContent='Play';}
+  function go(k){i=Math.max(0,Math.min(o.count()-1,k));o.render(i);if(i>=o.count()-1)stop();}
+  play.addEventListener('click',()=>{if(t){stop();return;}if(i>=o.count()-1)go(0);play.textContent='Pause';t=setInterval(()=>go(i+1),o.speed());});
+  $(o.step).addEventListener('click',()=>{stop();go(i+1);});
+  $(o.reset).addEventListener('click',()=>{stop();go(0);});
+  return{reset(){stop();go(0);}};}
+
+/* theme */
+(function(){const root=document.documentElement,btn=$('#theme-btn'),mq=matchMedia('(prefers-color-scheme: dark)');
+  const sun='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const moon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  const cur=()=>root.getAttribute('data-theme')||(mq.matches?'dark':'light');
+  function paint(){const d=cur()==='dark';btn.innerHTML=(d?sun:moon)+(d?'Light':'Dark');btn.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');}
+  try{const s=localStorage.getItem('theme');if(s==='light'||s==='dark')root.setAttribute('data-theme',s);}catch(e){}
+  btn.addEventListener('click',()=>{const n=cur()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(e){}paint();});
+  mq.addEventListener?.('change',paint);paint();})();
+
+/* progress dots */
+(function(){const dots=[...document.querySelectorAll('.dots a')];if(!('IntersectionObserver'in window))return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)dots.forEach(d=>d.classList.toggle('on',d.getAttribute('href')==='#'+e.target.id));}),{rootMargin:'-35% 0px -55% 0px'});
+  document.querySelectorAll('main section').forEach(s=>io.observe(s));})();
+
+/* Part 1: GPU figure */
+(function(){
+  const INFO={
+    cpu:{n:'CPU (host)',c:'dram',s:'runs Python',p:'Runs your Python and PyTorch code. It decides which kernel runs next and launches it on the GPU, one at a time. Each launch carries a few microseconds of overhead. If kernels are tiny, the GPU ends up waiting on the CPU (CPU-bound).'},
+    dram:{n:'CPU memory (DRAM)',c:'dram',s:'up to TBs',p:'Large system memory on the motherboard. Data has to cross the PCIe link to reach the GPU, so training keeps it out of the hot loop. It\'s used for data loading and offloading.'},
+    pcie:{n:'PCIe link',c:'dram',s:'~12–32 GB/s',p:'The cable between CPU and GPU. It\'s about 50–100× slower than HBM, so you copy data to the GPU once and keep it there.'},
+    hbm:{n:'HBM (GPU memory)',c:'hbm',s:'40–80 GB · 1.5–2 TB/s',p:'Stacks of DRAM chips sitting on the same package as the GPU die. Every tensor lives here: weights, activations, Q, K, V. It\'s big and fast by normal standards, but still the main bottleneck. Each kernel reads its inputs from HBM and writes its outputs back to HBM.'},
+    l2:{n:'L2 cache',c:'hbm',s:'40 MB',p:'A shared cache between HBM and all the SMs. It\'s managed automatically by the hardware, so programmers can\'t control exactly what stays here.'},
+    sm:{n:'Streaming multiprocessor (SM)',c:'core',s:'108 on an A100',p:'An independent processor. Each SM runs blocks of threads with its own compute units, registers and SRAM. A kernel splits its work into blocks spread across all the SMs. In FlashAttention, each SM handles one block of queries.'},
+    tc:{n:'Tensor cores',c:'core',s:'312 TFLOPS FP16 (whole GPU)',p:'Hardware units that multiply small matrices in one step. They provide almost all of the GPU\'s FLOPs, but only when data reaches them fast enough.'},
+    reg:{n:'Registers',c:'core',s:'256 KB per SM',p:'The fastest storage of all, private to each thread. Values being computed on right now live here.'},
+    sram:{n:'SRAM (shared memory / L1)',c:'sram',s:'192 KB per SM · ~19 TB/s',p:'Small, very fast on-chip memory that the programmer controls. A kernel can load a tile from HBM into SRAM and reuse it many times. This is where FlashAttention keeps its blocks of Q, K, V and its running statistics.'}
+  };
+  const svg=$('#gpu');let h='';
+  // CPU side
+  h+=`<g data-part="cpu"><rect x="16" y="120" width="120" height="80" rx="10" fill="var(--dram-soft)" stroke="var(--dram)" stroke-width="1.5"/><text class="t-lg" x="76" y="157" text-anchor="middle">CPU</text><text class="t-sm" x="76" y="176" text-anchor="middle">runs Python</text></g>`;
+  h+=`<g data-part="dram"><rect x="16" y="230" width="120" height="70" rx="10" fill="var(--dram-soft)" stroke="var(--dram)" stroke-width="1.5"/><text class="t-lg" x="76" y="262" text-anchor="middle">DRAM</text><text class="t-sm" x="76" y="280" text-anchor="middle">CPU memory</text></g>`;
+  h+=`<line x1="76" y1="200" x2="76" y2="230" stroke="var(--dram)" stroke-width="3"/>`;
+  h+=`<g data-part="pcie"><rect x="136" y="150" width="50" height="20" fill="transparent"/><line x1="136" y1="160" x2="186" y2="160" stroke="var(--dram)" stroke-width="5" stroke-dasharray="6 4"/><text class="t-sm" x="161" y="146" text-anchor="middle">PCIe</text></g>`;
+  // GPU package
+  h+=`<rect x="186" y="14" width="660" height="400" rx="16" fill="none" stroke="var(--line)" stroke-width="2"/><text class="t-sm" x="200" y="34">GPU package</text>`;
+  // HBM stacks
+  for(let i=0;i<3;i++){h+=`<g data-part="hbm"><rect x="204" y="${50+i*120}" width="60" height="104" rx="6" fill="var(--hbm-soft)" stroke="var(--hbm)" stroke-width="1.5"/><text class="t-sm" x="234" y="${106+i*120}" text-anchor="middle" style="fill:var(--hbm)">HBM</text></g>`;
+    h+=`<g data-part="hbm"><rect x="768" y="${50+i*120}" width="60" height="104" rx="6" fill="var(--hbm-soft)" stroke="var(--hbm)" stroke-width="1.5"/><text class="t-sm" x="798" y="${106+i*120}" text-anchor="middle" style="fill:var(--hbm)">HBM</text></g>`;}
+  // die
+  h+=`<rect x="280" y="40" width="472" height="356" rx="10" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1"/><text class="t-sm" x="292" y="56">GPU die</text>`;
+  // SMs
+  const smW=68,smH=128;
+  function sm(x,y,i){return `<g data-part="sm"><rect x="${x}" y="${y}" width="${smW}" height="${smH}" rx="6" fill="var(--surface)" stroke="var(--core)" stroke-width="1.2"/><text class="t-sm" x="${x+6}" y="${y+14}">SM</text>
+    ${[0,1].map(r=>[0,1].map(c=>`<rect data-part="tc" x="${x+8+c*28}" y="${y+22+r*24}" width="24" height="20" rx="3" fill="var(--core-soft)" stroke="var(--core)"/>`).join('')).join('')}
+    <rect data-part="reg" x="${x+8}" y="${y+74}" width="52" height="16" rx="3" fill="var(--ghost)" stroke="var(--muted)" stroke-width=".8"/><text class="t-sm" x="${x+34}" y="${y+86}" text-anchor="middle" style="pointer-events:none;font-size:8px">registers</text>
+    <rect data-part="sram" x="${x+8}" y="${y+96}" width="52" height="24" rx="3" fill="var(--sram-soft)" stroke="var(--sram)" stroke-width="1.2" id="${i===2?'sram-target':''}"/><text class="t-sm" x="${x+34}" y="${y+112}" text-anchor="middle" style="pointer-events:none;font-size:8.5px;fill:var(--sram)">SRAM</text></g>`;}
+  for(let i=0;i<6;i++){h+=sm(292+i*76,64,i);h+=sm(292+i*76,256,i+6);}
+  h+=`<g data-part="l2"><rect x="292" y="202" width="448" height="44" rx="6" fill="var(--hbm-soft)" stroke="var(--hbm)" stroke-width="1" stroke-dasharray="4 3"/><text class="t-lg" x="516" y="229" text-anchor="middle" style="fill:var(--hbm)">L2 cache · 40 MB</text></g>`;
+  h+=`<text class="t-sm" x="740" y="408" text-anchor="end">12 of 108 SMs shown</text>`;
+  h+=`<circle id="flow-dot" r="8" cx="-20" cy="-20" fill="var(--sram)" stroke="var(--surface)" stroke-width="2" style="pointer-events:none"/>`;
+  svg.innerHTML=h;
+  const info=$('#gpu-info');
+  function show(k){const d=INFO[k];svg.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+    svg.querySelectorAll(`[data-part="${k}"]`).forEach(e=>e.classList.add('sel'));
+    info.innerHTML=`<h4 class="k-${d.c}">${d.n}</h4><div class="specs">${d.s}</div><p>${d.p}</p>`;}
+  svg.addEventListener('click',e=>{const p=e.target.closest('[data-part]');if(p)show(p.dataset.part);});
+  show('sram');
+  // data flow animation
+  const dot=$('#flow-dot'),cap=$('#flow-cap');
+  const P={hbm:[234,226],l2:[440,224],sram:[476,176],tc:[468,108],back:[798,226]};
+  const legs=[[P.hbm,P.l2,1400,'1 · A tile is read from HBM at 1.5 TB/s, the slow step…'],[P.l2,P.sram,700,'2 · …passes through the L2 cache into one SM\'s SRAM…'],[P.sram,P.tc,400,'3 · …and SRAM feeds the tensor cores at about 19 TB/s. The math itself is very fast.'],[P.tc,P.sram,400,'4 · Results collect in registers and SRAM…'],[P.sram,P.back,1600,'5 · …and the result is written back to HBM, which is slow again. Every kernel makes this round trip.']];
+  let raf=0;
+  $('#flow-go').addEventListener('click',()=>{cancelAnimationFrame(raf);
+    if(RM){dot.setAttribute('cx',P.back[0]);dot.setAttribute('cy',P.back[1]);cap.textContent='HBM → L2 → SRAM → tensor cores → back to HBM. The HBM legs are the slow ones.';return;}
+    let li=0,t0=performance.now();cap.textContent=legs[0][3];
+    function f(now){const [a,b,d,txt]=legs[li];let p=Math.min(1,(now-t0)/d);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      dot.setAttribute('cx',a[0]+(b[0]-a[0])*e);dot.setAttribute('cy',a[1]+(b[1]-a[1])*e);
+      if(p>=1){li++;t0=now;if(li>=legs.length){return;}cap.textContent=legs[li][3];}
+      raf=requestAnimationFrame(f);}
+    raf=requestAnimationFrame(f);});
+})();
+
+/* Part 2a: timelines */
+(function(){
+  // segments: [type, width]
+  const S={
+    compute:{cpu:[['launch',4],['idle',96]],gpu:[['idle',4],['load',6],['comp',40],['load',4],['comp',40],['load',6]],v:'Compute-bound: tensor cores busy about 80% of the time',d:'A large matrix multiply. Data loading is small compared with the math. This is what you want: only a faster GPU or less math would help.'},
+    memory:{cpu:[['launch',4],['idle',30],['launch',4],['idle',30],['launch',4],['idle',28]],gpu:[['idle',4],['load',14],['comp',2],['load',14],['idle',4],['load',14],['comp',2],['load',14],['idle',4],['load',13],['comp',2],['load',13]],v:'Memory-bound: tensor cores busy about 6% of the time',d:'A chain of elementwise and softmax kernels. Each one reads a tensor from HBM, does a few operations per number, and writes it back. The fix is to move fewer bytes, through fusion and tiling.'},
+    cpu:{cpu:Array.from({length:10},()=>[['launch',9],['idle',1]]).flat(),gpu:Array.from({length:10},()=>[['idle',7],['load',1],['comp',2]]).flat(),v:'CPU-bound: the GPU sits idle about 70% of the time',d:'Many tiny kernels. Each GPU job finishes before the CPU can launch the next one, and Python overhead dominates. Fixes: bigger batches, CUDA Graphs, torch.compile, fusing kernels.'}
+  };
+  function draw(k){const s=S[k],bar=a=>`<div class="bar">${a.map(([t,w])=>`<i class="seg-${t}" style="width:${w}%"></i>`).join('')}</div>`;
+    $('#tl').innerHTML=`<span class="ln">CPU</span>${bar(s.cpu)}<span class="ln">GPU</span>${bar(s.gpu)}`;
+    $('#tl-verdict').innerHTML=`${s.v}<span>${s.d}</span>`;}
+  seg($('#tl-mode'),b=>draw(b.dataset.k));draw('compute');
+})();
+
+/* Part 3a: fetch race */
+(function(){
+  const L=[{k:'sram',n:'SRAM',s:'on-chip · ~19 TB/s',ms:250},{k:'hbm',n:'HBM',s:'GPU memory · 1.5 TB/s',ms:3200},{k:'dram',n:'CPU DRAM',s:'over PCIe · ~12.8 GB/s',ms:3200*117}];
+  $('#lanes').innerHTML=L.map((l,i)=>`<div class="lane"><div class="lbl"><b class="k-${l.k}">${l.n}</b><span>${l.s}</span></div><button class="track" data-i="${i}" aria-label="Fetch from ${l.n}"><span class="dest" style="background:var(--${l.k})"></span><span class="runner"></span></button><span class="tm" id="tm${i}">tap the lane</span></div>`).join('');
+  const an=[];
+  function fetch(i){const l=L[i],tr=document.querySelector(`.track[data-i="${i}"]`),r=tr.querySelector('.runner'),dist=tr.clientWidth-28,tm=$('#tm'+i);an[i]?.cancel();
+    if(RM){tm.textContent=i===0?'1×':i===1?'13× slower':'~1500× slower';return;}
+    const long=l.ms>9000,dur=long?8000:l.ms;
+    const kf=long?[{transform:'translateX(0)'},{transform:`translateX(${dist*(dur/l.ms)*2}px)`}]:[{transform:'translateX(0)'},{transform:`translateX(${dist}px)`,offset:.5},{transform:'translateX(0)'}];
+    tm.textContent='fetching…';an[i]=r.animate(kf,{duration:dur,easing:'linear',fill:long?'forwards':'none'});
+    an[i].onfinish=()=>{tm.textContent=long?'still going…':i===0?'done':'done (13×)';
+      if(long)$('#lane-say').innerHTML='SRAM finished almost instantly and HBM took about 13× longer. The CPU fetch has barely started: at this scale it would take <b>about 6 minutes</b>. That\'s why data stays on the GPU, and why good kernels keep it in SRAM.';};}
+  $('#lanes').addEventListener('click',e=>{const t=e.target.closest('.track');if(t)fetch(+t.dataset.i);});
+  $('#fetch-all').addEventListener('click',()=>L.forEach((_,i)=>fetch(i)));
+})();
+
+/* Part 3b: fusion */
+(function(){
+  function draw(f){
+    if(f==='0'){$('#pipe').innerHTML=`<span class="mem">x in HBM</span><span class="arr">→</span><span class="op">scale</span><span class="arr">→</span><span class="mem">HBM</span><span class="arr">→</span><span class="op">mask</span><span class="arr">→</span><span class="mem">HBM</span><span class="arr">→</span><span class="op">softmax</span><span class="arr">→</span><span class="mem">y in HBM</span>`;
+      $('#fuse-say').innerHTML='Three kernels and three launches. The tensor is <b>read 3 times and written 3 times</b> (6 full passes over HBM) for very little math.';}
+    else{$('#pipe').innerHTML=`<span class="mem">x in HBM</span><span class="arr">→</span><span class="fused">scale → mask → softmax<br><small style="font-weight:400">intermediates stay in SRAM and registers</small></span><span class="arr">→</span><span class="mem">y in HBM</span>`;
+      $('#fuse-say').innerHTML='One kernel and one launch. The tensor is <b>read once and written once</b> (2 passes), so it runs about 3× faster for the same math. FlashAttention fuses the <i>whole</i> attention computation this way.';}}
+  seg($('#fuse-mode'),b=>draw(b.dataset.f));draw('0');
+})();
+
+/* Part 4a: block decomposition */
+(function(){
+  const A=[[1,2,0,1],[3,1,2,0],[0,1,1,2],[2,0,1,1]];
+  const B=[[1,0,2,1],[0,1,1,0],[2,1,0,1],[1,2,1,0]];
+  const mul=(X,Y)=>X.map(r=>Y[0].map((_,j)=>r.reduce((s,v,k)=>s+v*Y[k][j],0)));
+  const add=(X,Y)=>X.map((r,i)=>r.map((v,j)=>v+Y[i][j]));
+  const C=mul(A,B);let I=0,J=0;
+  const blk=(M,bi,bj)=>M.slice(bi*2,bi*2+2).map(r=>r.slice(bj*2,bj*2+2));
+  const cells=M=>M.flat().map(v=>`<span>${v}</span>`).join('');
+  const box=(M,cls)=>`<div class="bm-b ${cls}">${cells(M)}</div>`;
+  const sub=(n,a,b)=>`${n}<sub>${a}${b}</sub>`;
+  function full(M,name,cf){let h=`<div class="bm-fig"><div class="bm">`;for(let bi=0;bi<2;bi++)for(let bj=0;bj<2;bj++)h+=box(blk(M,bi,bj),cf(bi,bj));return h+`</div><span>${name}</span></div>`;}
+  function render(){
+    let cH=`<div class="bm-fig"><div class="bm">`;
+    for(let bi=0;bi<2;bi++)for(let bj=0;bj<2;bj++)cH+=`<button class="bm-b ${bi===I&&bj===J?'sel':''}" data-bi="${bi}" data-bj="${bj}" aria-label="Show how block C${bi+1}${bj+1} is computed" aria-pressed="${bi===I&&bj===J}">${cells(blk(C,bi,bj))}</button>`;
+    cH+=`</div><span>C = A × B</span></div>`;
+    $('#bd-mats').innerHTML=full(A,'A',(bi,bj)=>bi===I?(bj===0?'k1':'k2'):'dim')+'<span class="eo">×</span>'+full(B,'B',(bi,bj)=>bj===J?(bi===0?'k1':'k2'):'dim')+'<span class="eo">=</span>'+cH;
+    const a1=blk(A,I,0),b1=blk(B,0,J),a2=blk(A,I,1),b2=blk(B,1,J),p1=mul(a1,b1),p2=mul(a2,b2),cb=add(p1,p2);
+    const g=(m,cls,lab)=>`<div class="grp">${box(m,cls)}<small>${lab}</small></div>`;
+    $('#bd-eq').innerHTML=`<span class="en">${sub('C',I+1,J+1)} =</span>${g(a1,'k1',sub('A',I+1,1))}<span class="eo">·</span>${g(b1,'k1',sub('B',1,J+1))}<span class="eo">+</span>${g(a2,'k2',sub('A',I+1,2))}<span class="eo">·</span>${g(b2,'k2',sub('B',2,J+1))}<span class="eo">=</span>${g(p1,'k1','first half')}<span class="eo">+</span>${g(p2,'k2','second half')}<span class="eo">=</span>${g(cb,'sel',sub('C',I+1,J+1))}`;
+    const r=I*2,c=J*2,ar=A[r],t=k=>`${ar[k]}·${B[k][c]}`;
+    $('#bd-say').innerHTML=`Check one number: C[${r+1},${c+1}] = <span class="c1">(${t(0)} + ${t(1)})</span> + <span class="c2">(${t(2)} + ${t(3)})</span> = <span class="c1">${ar[0]*B[0][c]+ar[1]*B[1][c]}</span> + <span class="c2">${ar[2]*B[2][c]+ar[3]*B[3][c]}</span> = <b>${C[r][c]}</b>. The <span class="c1">teal</span> part comes only from blocks ${sub('A',I+1,1)} and ${sub('B',1,J+1)}, and the <span class="c2">violet</span> part only from ${sub('A',I+1,2)} and ${sub('B',2,J+1)}. Each half needs just two small blocks in memory at a time.`;
+  }
+  $('#bd-mats').addEventListener('click',e=>{const b=e.target.closest('button.bm-b');if(!b)return;I=+b.dataset.bi;J=+b.dataset.bj;render();});
+  render();
+})();
+
+/* Part 4b: tiling */
+(function(){
+  const N=4;let T=1,steps=[];
+  function build(){steps=[{fetch:0}];let f=0;const done=[];
+    if(T===1){for(let i=0;i<N;i++)for(let j=0;j<N;j++){f+=2*N;done.push(i+','+j);steps.push({a:r=>r===i,b:(r,c)=>c===j,c:(r,c)=>r===i&&c===j,done:done.slice(),fetch:f,say:`Output C[${i+1},${j+1}] needs row ${i+1} of A and column ${j+1} of B: <b>8 numbers loaded</b>, used once, then discarded.`});}}
+    else{const nb=N/T,inb=(r,c,R,C)=>Math.floor(r/T)===R&&Math.floor(c/T)===C;
+      for(let bi=0;bi<nb;bi++)for(let bj=0;bj<nb;bj++)for(let bk=0;bk<nb;bk++){f+=2*T*T;const last=bk===nb-1;if(last)for(let i=0;i<T;i++)for(let j=0;j<T;j++)done.push((bi*T+i)+','+(bj*T+j));
+        steps.push({a:(r,c)=>inb(r,c,bi,bk),b:(r,c)=>inb(r,c,bk,bj),c:(r,c)=>inb(r,c,bi,bj),done:done.slice(),fetch:f,say:T===N?'All 32 numbers fit in SRAM, so everything is loaded <b>once</b>. Real matrices are far too big for this, which is why tile size is capped by SRAM.':`A 2×2 tile of A and a 2×2 tile of B (8 numbers) are loaded into SRAM and used for <b>four outputs at once</b>.${last?' That output tile is finished and written.':' One more pair of tiles finishes it.'}`});}}}
+  function render(k){const s=steps[k],dn=new Set(s.done||[]);
+    const g=fn=>gridHTML(N,(r,c)=>s.a&&fn(r,c)?'on':'',34);
+    $('#mm').innerHTML=`<figure>${g(s.a||(()=>0))}<figcaption>A</figcaption></figure><span class="sym">×</span><figure>${g(s.b||(()=>0))}<figcaption>B</figcaption></figure><span class="sym">=</span><figure>${gridHTML(N,(r,c)=>dn.has(r+','+c)?'saved':s.c&&s.c(r,c)?'on':'',34)}<figcaption>C</figcaption></figure>`;
+    $('#mm-say').innerHTML=s.say||({1:'Without tiling, each of the 16 outputs loads a full row and a full column from HBM.',2:'With 2×2 tiles, each loaded tile is reused for several outputs.',4:'If SRAM could hold everything, a single load would do.'})[T];
+    $('#mm-fetch').textContent=s.fetch;
+    $('#mm-space').textContent={1:'1 row + 1 column (8)',2:'two 2×2 tiles (8)',4:'everything (32)'}[T];}
+  const R=runner({play:'#mm-play',step:'#mm-step',reset:'#mm-reset',count:()=>steps.length,render,speed:()=>({1:450,2:900,4:1200})[T]});
+  seg($('#tile-mode'),b=>{T=+b.dataset.t;build();R.reset();});
+  build();render(0);
+})();
+
+/* Part 4 */
+(function(){
+  const sl=$('#len');
+  function draw(){const N=2**+sl.value,side=40+200*Math.sqrt(N/2**17);
+    const sq=$('#tv-sq');sq.style.width=sq.style.height=side+'px';$('#tv-strip').style.height=side+'px';
+    const cells=N*N,bytes=cells*2;
+    $('#len-say').innerHTML=`N = <b>${N.toLocaleString()}</b> tokens: Q is ${N.toLocaleString()}×64, but S has <b>${(cells/1e6).toLocaleString(undefined,{maximumFractionDigits:cells<1e7?1:0})} million</b> entries, about <b>${bytes<1e9?(bytes/1e6).toFixed(0)+' MB':(bytes/1e9).toFixed(1)+' GB'}</b> in FP16 for <i>one</i> attention head. Large models run 32+ heads per layer, over a batch.`;}
+  sl.addEventListener('input',draw);draw();
+  const T=[{t:'Load Q, K · compute S = QKᵀ',k:'c',s:'kernel 1'},{t:'Write S (N×N) to HBM',k:'w',s:'HBM write'},{t:'Read S back · softmax',k:'w',s:'kernel 2 · HBM read'},{t:'Write P (N×N) to HBM',k:'w',s:'HBM write'},{t:'Read P and V · compute O = PV',k:'w',s:'kernel 3 · HBM read'},{t:'Write O to HBM',k:'c',s:'HBM write'}];
+  $('#trips').innerHTML=T.map(x=>`<div class="trip ${x.k==='w'?'w':''}"><small>${x.s}</small>${x.t}</div>`).join('');
+  const els=[...document.querySelectorAll('.trip')];let i=-1,t=null;
+  $('#trip-play').addEventListener('click',()=>{clearInterval(t);i=-1;els.forEach(e=>e.classList.remove('on'));
+    if(RM){els.forEach(e=>e.classList.add('on'));return;}
+    t=setInterval(()=>{i++;if(i>=els.length){clearInterval(t);return;}els.forEach((e,k)=>e.classList.toggle('on',k===i));},900);});
+})();
+
+/* Part 5: online softmax */
+(function(){
+  let xs=[],k=0,best=-Infinity,total=0,seed=0;
+  const sets=[[2.0,1.0,4.0,3.5,6.0,5.0]];
+  function deal(){if(seed===0)xs=sets[0];else{let s=seed*9301+49297;xs=Array.from({length:6},()=>{s=(s*9301+49297)%233280;return Math.round(s/233280*80)/10;});}reset();}
+  function reset(){k=0;best=-Infinity;total=0;$('#shares').hidden=true;$('#cards-flip').disabled=false;draw('Reveal the first score.');}
+  function draw(say){$('#cards').innerHTML=xs.map((x,i)=>`<div class="card ${i<k?'up':''} ${i===k-1?'now':''} ${i<k&&x===best?'best':''}">${x.toFixed(1)}</div>`).join('');
+    $('#c-best').textContent=best===-Infinity?'—':best.toFixed(1);$('#c-total').textContent=total.toFixed(3);$('#cards-say').innerHTML=say;}
+  function flip(){if(k>=xs.length)return;const x=xs[k];k++;let say;
+    if(best===-Infinity){best=x;total=1;say=`First score ${x.toFixed(1)}: max = ${x.toFixed(1)}, sum = e<sup>0</sup> = 1.`;}
+    else if(x>best){const sc=Math.exp(best-x),old=total;total=old*sc+1;say=`<b>New max</b> (${x.toFixed(1)} > ${best.toFixed(1)}). Rescale the old sum by e<sup>${best.toFixed(1)}−${x.toFixed(1)}</sup> = ${sc.toFixed(3)}: ${old.toFixed(3)} × ${sc.toFixed(3)} + 1 = <b>${total.toFixed(3)}</b>.`;best=x;}
+    else{const w=Math.exp(x-best);total+=w;say=`${x.toFixed(1)} ≤ max, so no rescaling. Add e<sup>${x.toFixed(1)}−${best.toFixed(1)}</sup> = ${w.toFixed(3)}: sum = <b>${total.toFixed(3)}</b>.`;}
+    if(k===xs.length){const mx=Math.max(...xs),ref=xs.reduce((s,v)=>s+Math.exp(v-mx),0);
+      say+=` <br>Done in one pass. The two-pass method (find the max first, then sum) gives ${ref.toFixed(3)}: <b>identical</b>. Below is each score's softmax weight.`;
+      $('#shares').hidden=false;$('#shares').innerHTML=xs.map(v=>{const p=Math.exp(v-best)/total;return `<div><span>${Math.round(p*100)}%</span><i style="height:${Math.max(2,p*80)}px"></i></div>`;}).join('');$('#cards-flip').disabled=true;}
+    draw(say);}
+  $('#cards-flip').addEventListener('click',flip);$('#cards-reset').addEventListener('click',reset);$('#cards-new').addEventListener('click',()=>{seed++;deal();});
+  deal();
+})();
+
+/* Part 6: standard vs flash */
+(function(){
+  const N=8,B=2,nb=N/B;let mode='flash',steps=[];
+  function build(){steps=[];
+    if(mode==='std'){
+      steps.push({q:[],k:[],o:[],tab:()=>'',table:0,kn:0,say:'Standard attention. Left: queries Q. Top: keys K. Right: output O. Middle: the N×N score matrix.',notes:[]});
+      steps.push({q:'all',k:'all',o:[],tab:()=>'on',table:0,kn:1,say:'<b>Kernel 1</b> computes all of S = QKᵀ…',notes:[]});
+      steps.push({q:[],k:[],o:[],tab:()=>'saved',table:64,kn:1,say:'…and writes all 64 entries of S to HBM.',notes:[]});
+      steps.push({q:[],k:[],o:[],tab:()=>'on',table:128,kn:2,say:'<b>Kernel 2</b> reads S back and computes softmax…',notes:[]});
+      steps.push({q:[],k:[],o:[],tab:()=>'saved',table:192,kn:2,say:'…then writes P (64 more entries) to HBM.',notes:[]});
+      steps.push({q:[],k:[],o:'all',tab:()=>'saved',table:256,kn:3,say:'<b>Kernel 3</b> reads P again with V and writes O. <b>256 N×N entries</b> went through HBM, and that grows with N².',notes:[]});
+    }else{
+      const gone=new Set(),done=[];
+      steps.push({q:[],k:[],o:[],tab:()=>'',table:0,kn:1,say:'FlashAttention: <b>one kernel</b>. Queries are processed in blocks of 2, with K and V streamed through in blocks of 2.',notes:[]});
+      for(let i=0;i<nb;i++){
+        let snap=new Set(gone);
+        steps.push({q:[i],k:[],o:done.slice(),tab:(r,c)=>snap.has(Math.floor(r/B)+','+Math.floor(c/B))?'gone':'',table:0,kn:1,say:`Load query block ${i+1} into SRAM and initialize its running stats: max = −∞, sum = 0, output = 0.`,notes:['m = −∞','l = 0','o = 0']});
+        for(let j=0;j<nb;j++){const s2=new Set(gone);
+          steps.push({q:[i],k:[j],o:done.slice(),tab:(r,c)=>{const R=Math.floor(r/B),C=Math.floor(c/B);return R===i&&C===j?'on':s2.has(R+','+C)?'gone':'';},table:0,kn:1,say:`Load K, V block ${j+1}. Compute this 2×2 tile of S <b>in SRAM</b>, update the max, rescale and add to the sum and output, then <b>discard the tile</b>.`,notes:['m updated','l rescaled + added','o rescaled + added']});
+          gone.add(i+','+j);}
+        done.push(i);snap=new Set(gone);
+        steps.push({q:[],k:[],o:done.slice(),tab:(r,c)=>snap.has(Math.floor(r/B)+','+Math.floor(c/B))?'gone':'',table:0,kn:1,say:`Query block ${i+1} has seen every key. Compute output = o / l and write it to HBM, <b>once</b>.`,notes:[]});
+      }
+      steps[steps.length-1].say+=' All done. The striped tiles were computed in SRAM and discarded, and <b>no N×N data ever touched HBM</b>.';
+    }}
+  const has=(arr,i)=>arr==='all'||arr.includes(Math.floor(i/B));
+  function render(k){const s=steps[k];
+    $('#fa').innerHTML=`<span></span><div class="hstrip">${Array.from({length:N},(_,c)=>`<i class="${has(s.k,c)?'on':''}"></i>`).join('')}</div><span></span>
+      <div class="vstrip">${Array.from({length:N},(_,r)=>`<i class="${has(s.q,r)?'on':''}"></i>`).join('')}</div>${gridHTML(N,s.tab,30)}<div class="vstrip">${Array.from({length:N},(_,r)=>`<i class="${has(s.o,r)?'saved':''}"></i>`).join('')}</div>
+      <span class="lab">Q</span><span class="lab" style="justify-self:center">K on top · S in the middle</span><span class="lab">O</span>`;
+    $('#fa-notes').innerHTML=s.notes.map(n=>`<div>${n}</div>`).join('');
+    $('#fa-say').innerHTML=s.say;$('#fa-table').textContent=s.table;$('#fa-k').textContent=s.kn;}
+  const R=runner({play:'#fa-play',step:'#fa-step',reset:'#fa-reset',count:()=>steps.length,render,speed:()=>mode==='std'?1500:800});
+  seg($('#fa-mode'),b=>{mode=b.dataset.m;build();R.reset();});
+  build();render(0);
+})();
+})();
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@
     });
   }
   function card(p) {
-    var url = 'post.html?p=' + encodeURIComponent(p.slug);
+    var url = p.url || ('post.html?p=' + encodeURIComponent(p.slug));
     return '<li>' +
       '<a class="wl" href="' + url + '"><span class="wtitle">' + esc(p.title) + '</span></a>' +
       '<p class="wsum">' + esc(p.summary) + '</p>' +
@@ -32,7 +32,7 @@
 
       if (recentMount) {
         recentMount.innerHTML = posts.slice(0, 5).map(function (p) {
-          return '<li><a href="post.html?p=' + encodeURIComponent(p.slug) + '">' + esc(p.title) + '</a></li>';
+          return '<li><a href="' + esc(p.url || ('post.html?p=' + encodeURIComponent(p.slug))) + '">' + esc(p.title) + '</a></li>';
         }).join('');
       }
 

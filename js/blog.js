@@ -15,7 +15,7 @@
     });
   }
   function card(p) {
-    var url = 'post.html?p=' + encodeURIComponent(p.slug);
+    var url = p.url || ('post.html?p=' + encodeURIComponent(p.slug));
     return '<li>' +
       '<a class="wl" href="' + url + '"><span class="wtitle">' + esc(p.title) + '</span></a>' +
       '<p class="wsum">' + esc(p.summary) + '</p>' +

@@ -1,5 +1,14 @@
 [
   {
+    "slug": "flash-attention",
+    "title": "How FlashAttention Made Attention Fast by Moving Less Data",
+    "date": "2026-11-07",
+    "category": "LLM",
+    "url": "tutorials/deep-learning/flash-attention.html",
+    "summary": "FlashAttention isn't an approximation and doesn't do less math. It wins by keeping the N×N attention matrix out of slow GPU memory — tiling into on-chip SRAM plus a running-softmax trick, explained with interactive figures.",
+    "math": false
+  },
+  {
     "slug": "non-coding-rna-history",
     "title": "Non-coding RNA, in One Connected Story",
     "date": "2026-08-10",
